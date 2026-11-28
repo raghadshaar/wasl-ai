@@ -6,6 +6,7 @@ import TeacherStudent from './pages/TeacherStudent';
 import StudentHome from './pages/StudentHome';
 import SessionPage from './pages/SessionPage';
 import AiDeclaration from './pages/AiDeclaration';
+import JudgeMode from './pages/JudgeMode';
 import { api } from './lib';
 
 function useTheme() {
@@ -53,6 +54,7 @@ export default function App() {
             <NavLink to="/teacher" className={link}>المعلم</NavLink>
             <NavLink to="/student" className={link}>الطالب</NavLink>
             <NavLink to="/ai" className={link}>تصريح الذكاء الاصطناعي</NavLink>
+            <NavLink to="/judge" className={link}>🎬 وضع التحكيم</NavLink>
           </nav>
           <div className="ms-auto flex items-center gap-2">
             <AiToggle />
@@ -70,6 +72,7 @@ export default function App() {
           <Route path="/student" element={<StudentHome />} />
           <Route path="/student/:id/session" element={<SessionPage />} />
           <Route path="/ai" element={<AiDeclaration />} />
+          <Route path="/judge" element={<JudgeMode />} />
         </Routes>
       </main>
       <footer className="text-center text-xs muted py-3">«قد ينقطع الدوام، لكن لا ينبغي أن ينقطع التعلّم» — جميع الطلاب في هذا العرض شخصيات خيالية</footer>

@@ -12,7 +12,7 @@ Spec = Master Build Prompt v3 (pasted 2026-11-28), applied as a HYBRID on top of
 - **Content:** follow v3 (fractions + triangles). Team will add the textbook PDFs under `seed/textbooks/` (+ `wasl-ai-source.zip` if found).
   Until then, the seed still holds the old linear-equations lesson.
 - **Ownership:** this session builds the whole repo (client + server); no parallel session.
-- **Gemini model:** `gemini-4-hydrogen` (team's choice in `server/.env`). Benchmarked 2026-11-28, 3 runs each:
+- **Gemini model (UPDATED 2026-11-28, new key):** `gemini-3.5-flash` — 1.6–2.5 s per call; hydrogen 17.6 s then 429, flash-latest/3.8-flash timed out. Earlier: `gemini-4-hydrogen` (team's choice in `server/.env`). Benchmarked 2026-11-28, 3 runs each:
   gemini-4-hydrogen OK 3.9 / 8.5 / 5.2 s; gemini-3.8-flash timed out 3/3; gemini-2.5-flash HTTP 404 (listed but not served for this key).
 
 ## Architecture and folder map
@@ -33,6 +33,8 @@ DONE (works end to end on shared db.json):
 - Layer 1 engine: GREETING→DIAGNOSTIC→PROBE→REMEDIATE→REASSESS→BACK_TO_LESSON→END, Arabic-digit/fraction parsing, arithmetic verification, deterministic mastery (`engine/mastery.ts` only), free questions, distress reply, session resume.
 - Layer 2 Gemini: diagnose, tutor (exercise numbers validated + answers computed server-side), freeQuestion, summarize, class recommendations; per-turn AI budget 14 s; every output carries a source badge.
 - UI: Olive Night tokens + dark mode, landing, student picker, session screen (chat + live knowledge map + teacher-only X-Ray toggle + end summary), teacher heatmap + class map + recommendations + teaching-style editor, student detail with confirm/reject, AI declaration page, Gemini on/off demo toggle, demo reset.
+- Judge Mode page (/judge): 7 timed steps, one click each (reset, open session, Gemini off/on, declaration).
+- Live Gemini verified in browser: X-Ray shows Gemini badge, 90% confidence, wrong step 0 highlighted; tutor explanation follows teacher style.
 NOT BUILT (cut for time): PDF extraction/3-step publish, triangles, interactive tools, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
 CONTENT IS HAND-WRITTEN (labeled in UI), not from the textbook PDFs.
 
@@ -49,7 +51,7 @@ CONTENT IS HAND-WRITTEN (labeled in UI), not from the textbook PDFs.
 4. `npm run ai:test` (lists models available to the key and checks the call). 5. `npm run dev`.
 
 ## Known issues
-- Free-tier quota was exhausted during testing (429). For the demo: wait for reset or use another key; app still works on local rules.
+- Old key hit its free-tier quota (429); replaced with a new key on 2026-11-28 (in server/.env only). Rotate the key after the hackathon (it was pasted in chat).
 - Fixed: Chrome returns a Promise from scrollIntoView → never return it from useEffect.
 - Gemini latency is close to the 10 s timeout (up to 8.8 s seen). Every caller MUST fall back to local rules on `null`.
 - CLAUDE.md still describes linear equations; content switches when the PDFs arrive.
