@@ -36,7 +36,12 @@ DONE (works end to end on shared db.json):
 - Judge Mode page (/judge): 7 timed steps, one click each (reset, open session, Gemini off/on, declaration).
 - Live Gemini verified in browser: X-Ray shows Gemini badge, 90% confidence, wrong step 0 highlighted; tutor explanation follows teacher style.
 - Phase 8 (partial): Fraction bars interactive tool — /student/:id/activity and teacher preview /activity/preview (writes nothing). Guided inquiry predict→explore→observe→conclude→no-hint checkpoint (2/3 on 6 parts = 4/6). Spec v3 hint text; stripes+✓ (not color alone); keyboard buttons. POST /api/activities/fraction-bars-equivalent/result {studentId, hintsUsed, completed, firstShaded} — server verifies the first attempt, applies mastery F1 (correct / likelyGap), stores db.activities; teacher student detail lists activity, hints, first-attempt result. Predefined component (not AI-generated); Gemini template generation NOT built. Browser-verified 2026-11-28.
-NOT BUILT (cut for time): PDF extraction/3-step publish, triangles, AI-generated activity drafts, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
+- Student A vs B (/compare): POST /api/tutor/ask {studentId, question}. Deterministic decision from mastery (weak prereq → review_prerequisite; untested → ask_diagnostic; strong → hint + new application); Gemini only words the reply (prompt intervention.md), template fallback; "لماذا فعل المعلم الذكي هذا؟" = evidence-based rationale; asking never changes mastery. Demo pair: عمر s07 vs ليان s02.
+- Monday Brief (/teacher/brief): GET /api/teacher/brief — re-teach priority, most common error, students needing support, pending reviews, activity results; Gemini headline (brief.md, cached) + template fallback.
+- Catch-up (/student/:id/catchup): db.timeline (teacher-published days) → POST /api/students/:id/catchup {dates} → summary + exercise per missed concept (skips mastered); POST /api/students/:id/practice verifies by arithmetic and applies mastery.
+- 3-step lesson prep (/teacher/prep): library pick → coverage covered/partial/not_covered per concept → method (book/profile/custom) + notes (typed or Web Speech dictation) → POST /api/lesson/notes (Gemini notes.md, raw fallback) → POST /api/lesson/publish (version++, coverage, style, notes; returns materials from the approved bank). Verified: published in 23 s.
+- gemini.ts: hard overall deadline per call (retries never exceed timeout).
+NOT BUILT (cut for time): PDF upload/extraction, coverage NOT yet enforced by the tutor engine, triangles, AI-generated activity drafts, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
 CONTENT IS HAND-WRITTEN (labeled in UI), not from the textbook PDFs.
 
 ## Tests and results (2026-11-28)

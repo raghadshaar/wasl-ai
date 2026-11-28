@@ -158,6 +158,16 @@ for (const [sid, m] of Object.entries(scores)) {
   });
 }
 
-const db = { lesson, concepts, questions, probes, remedial, students, mastery, sessions };
+// Teacher-published timeline (what was taught on which school day) — used by the catch-up flow.
+lesson.version = 1;
+lesson.publishedAt = "2026-11-23T08:00:00.000Z";
+lesson.coverage = { F1: "covered", F2: "covered", F3: "covered", F4: "partial" };
+const timeline = [
+  { date: "2026-11-23", conceptId: "F1", titleAr: "الكسور المتكافئة", summaryAr: "نضرب البسط والمقام في العدد نفسه فنحصل على كسر يساوي الكسر الأصلي، مثل 1/2 = 2/4." },
+  { date: "2026-11-24", conceptId: "F2", titleAr: "توحيد المقامات", summaryAr: "نبحث عن المضاعف المشترك الأصغر للمقامين لنحوّل الكسرين إلى قطع بالحجم نفسه." },
+  { date: "2026-11-25", conceptId: "F3", titleAr: "جمع الكسور", summaryAr: "نوحّد المقامات، ثم نجمع البسطين ونُبقي المقام كما هو." },
+  { date: "2026-11-26", conceptId: "F4", titleAr: "طرح الكسور", summaryAr: "نوحّد المقامات، ثم نطرح البسطين ونُبقي المقام كما هو." },
+];
+const db = { lesson, timeline, concepts, questions, probes, remedial, students, mastery, sessions };
 fs.writeFileSync(new URL('../data/seed.json', import.meta.url), JSON.stringify(db, null, 2));
 console.log('seed.json written:', students.length, 'students,', questions.length, 'questions');

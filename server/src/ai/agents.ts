@@ -135,3 +135,36 @@ export async function aiRecommend(stats: object) {
   const out = await callGemini<{ recommendationsAr: string[] }>(prompt('recommend'), JSON.stringify(stats), schema);
   return out?.recommendationsAr?.length ? out.recommendationsAr.slice(0, 3) : null;
 }
+
+// ---------- intervention (Student A vs B) ----------
+export async function aiIntervention(input: {
+  nextAction: string;
+  question: string;
+  focusConcept: { id: string; nameAr: string; description: string };
+  studentLevel: string; // anonymized: concept levels only
+  teacherStyle: string;
+}) {
+  if (!AI_ENABLED() || budget() < 3000) return null;
+  const schema = { type: 'OBJECT', properties: { studentResponseAr: { type: 'STRING' } }, required: ['studentResponseAr'] };
+  const out = await callGemini<{ studentResponseAr: string }>(prompt('intervention'), JSON.stringify(input), schema, opts({ temperature: 0.5 }));
+  return out?.studentResponseAr ? out.studentResponseAr.split('\n').filter((l) => l.trim()).slice(0, 4).join('\n') : null;
+}
+
+// ---------- Monday Brief ----------
+export async function aiBrief(stats: object) {
+  if (!AI_ENABLED() || budget() < 3000) return null;
+  const schema = { type: 'OBJECT', properties: { headlineAr: { type: 'STRING' } }, required: ['headlineAr'] };
+  const out = await callGemini<{ headlineAr: string }>(prompt('brief'), JSON.stringify(stats), schema, opts());
+  return out?.headlineAr ?? null;
+}
+
+// ---------- teacher notes structuring ----------
+export async function aiStructureNotes(notes: string) {
+  if (!AI_ENABLED() || budget() < 3000) return null;
+  const schema = {
+    type: 'OBJECT',
+    properties: { coveredAr: { type: 'STRING' }, methodAr: { type: 'STRING' }, difficultiesAr: { type: 'STRING' }, reinforcementAr: { type: 'STRING' } },
+    required: ['coveredAr', 'methodAr', 'difficultiesAr', 'reinforcementAr'],
+  };
+  return callGemini<{ coveredAr: string; methodAr: string; difficultiesAr: string; reinforcementAr: string }>(prompt('notes'), JSON.stringify({ notes }), schema, opts());
+}

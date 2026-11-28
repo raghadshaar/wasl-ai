@@ -8,6 +8,10 @@ import SessionPage from './pages/SessionPage';
 import AiDeclaration from './pages/AiDeclaration';
 import JudgeMode from './pages/JudgeMode';
 import FractionBarsActivity from './pages/FractionBarsActivity';
+import ComparePage from './pages/ComparePage';
+import MondayBrief from './pages/MondayBrief';
+import CatchUp from './pages/CatchUp';
+import LessonPrep from './pages/LessonPrep';
 import { api } from './lib';
 
 function useTheme() {
@@ -76,6 +80,10 @@ export default function App() {
           <Route path="/judge" element={<JudgeMode />} />
           <Route path="/student/:id/activity" element={<FractionBarsActivity />} />
           <Route path="/activity/preview" element={<FractionBarsActivity />} />
+          <Route path="/compare" element={<ComparePage />} />
+          <Route path="/teacher/brief" element={<MondayBrief />} />
+          <Route path="/teacher/prep" element={<LessonPrep />} />
+          <Route path="/student/:id/catchup" element={<CatchUp />} />
         </Routes>
       </main>
       <footer className="text-center text-xs muted py-3">«قد ينقطع الدوام، لكن لا ينبغي أن ينقطع التعلّم» — جميع الطلاب في هذا العرض شخصيات خيالية</footer>

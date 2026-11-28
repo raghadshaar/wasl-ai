@@ -14,7 +14,12 @@ export interface Lesson {
   sourceNote: string;
   objectives: string[];
   teacherStyle: string;
+  version?: number;
+  publishedAt?: string;
+  coverage?: Record<ConceptId, 'covered' | 'partial' | 'not_covered'>;
+  teacherNotes?: { coveredAr: string; methodAr: string; difficultiesAr: string; reinforcementAr: string; source: AiSource } | null;
 }
+export interface TimelineEntry { date: string; conceptId: ConceptId; titleAr: string; summaryAr: string }
 export interface Concept { id: ConceptId; nameAr: string; description: string; prerequisites: ConceptId[] }
 export interface ErrorPattern { answer: string; gaps: ConceptId[]; explanationAr: string }
 export interface Question {
@@ -83,6 +88,7 @@ export interface Session {
 }
 export interface Db {
   lesson: Lesson;
+  timeline: TimelineEntry[];
   concepts: Concept[];
   questions: Question[];
   probes: Question[];

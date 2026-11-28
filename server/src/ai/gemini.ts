@@ -67,9 +67,13 @@ export async function callGemini<T = unknown>(
     },
   };
 
+  // Hard overall deadline: retries/backoff never push one call past its timeout budget.
+  const hardStop = started + (opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+    const remaining = hardStop - Date.now();
+    if (remaining < 500) return fail(model, started, undefined, 'Timeout');
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+    const timer = setTimeout(() => ctrl.abort(), remaining);
     try {
       const res = await fetch(`${API_BASE}/models/${model}:generateContent`, {
         method: 'POST',
@@ -77,21 +81,23 @@ export async function callGemini<T = unknown>(
         body: JSON.stringify(body),
         signal: ctrl.signal,
       });
-      clearTimeout(timer);
 
       if (res.status === 429 || res.status >= 500) {
         const text = sanitize(await res.text());
-        if (attempt < MAX_RETRIES) {
+        clearTimeout(timer);
+        if (attempt < MAX_RETRIES && Date.now() + 500 * 2 ** attempt < hardStop - 2000) {
           await sleep(500 * 2 ** attempt);
           continue;
         }
         return fail(model, started, res.status, `HTTP ${res.status}: ${text}`);
       }
       if (!res.ok) {
+        clearTimeout(timer);
         return fail(model, started, res.status, `HTTP ${res.status}: ${sanitize(await res.text())}`);
       }
 
-      const data: any = await res.json();
+      const data: any = await res.json(); // body read is still covered by the abort timer
+      clearTimeout(timer);
       const text: string | undefined = data?.candidates?.[0]?.content?.parts
         ?.map((p: any) => p.text ?? '')
         .join('');
@@ -106,7 +112,7 @@ export async function callGemini<T = unknown>(
     } catch (e: any) {
       clearTimeout(timer);
       const msg = e?.name === 'AbortError' ? 'Timeout' : sanitize(String(e?.message ?? e));
-      if (attempt < MAX_RETRIES && msg !== 'Timeout') {
+      if (attempt < MAX_RETRIES && msg !== 'Timeout' && Date.now() + 500 * 2 ** attempt < hardStop - 2000) {
         await sleep(500 * 2 ** attempt);
         continue;
       }

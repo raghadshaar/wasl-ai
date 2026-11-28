@@ -38,6 +38,11 @@ export default function TeacherHome() {
           <h1 className="text-2xl font-bold">لوحة المعلم — صف السادس أ</h1>
           <p className="muted text-sm">Learning X-Ray: صورة الصف مبنية على إجابات الطلاب الفعلية فقط.</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/teacher/brief" className="btn btn-secondary text-sm">☀️ موجز العودة</Link>
+          <Link to="/teacher/prep" className="btn btn-primary text-sm">📚 تحضير ونشر الدرس</Link>
+          <Link to="/compare" className="btn btn-ghost text-sm">👥 طالب أ مقابل طالب ب</Link>
+        </div>
       </div>
       {error && <p style={{ color: 'var(--st-weak)' }}>تعذّر التحميل: {error}</p>}
 

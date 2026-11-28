@@ -6,6 +6,7 @@ import { geminiModel, isGeminiConfigured, pingGemini } from './ai/gemini.js';
 import { aiRecommend, aiSummarize, runtime } from './ai/agents.js';
 import { handleMessage, startSession } from './engine/session.js';
 import { applyMastery } from './engine/mastery.js';
+import { registerFeatures } from './features.js';
 
 const app = express();
 app.use(cors());
@@ -235,6 +236,8 @@ app.post('/api/demo/reset', (_req, res) => {
   runtime.aiEnabled = true;
   res.json({ ok: true });
 });
+
+registerFeatures(app);
 
 const PORT = Number(process.env.PORT) || 3001;
 app.listen(PORT, () => console.log(`Wasl server listening on http://localhost:${PORT}`));
