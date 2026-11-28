@@ -5,8 +5,8 @@ import fs from 'node:fs';
 const lesson = {
   id: 'L-FR-1',
   title: 'جمع الكسور وطرحها',
-  grade: 6,
-  sourceNote: 'محتوى تجريبي أعدّه الفريق يدوياً وفق منهاج الصف السادس — يُستبدل بمحتوى الكتاب المدرسي عند توفّره.',
+  grade: 4,
+  sourceNote: 'القواعد والمصطلحات مستندة إلى كتاب الرياضيات للصف الرابع (الفصل الأول، ٢٠٢٢)، الوحدة الرابعة، ص ٦٨–٧٩. الأسئلة والتمارين أعدّها الفريق.',
   objectives: [
     'أن يكتب الطالب كسوراً مكافئة لكسر معطى',
     'أن يجد الطالب المضاعف المشترك الأصغر لتوحيد المقامات',
@@ -108,7 +108,7 @@ const remedial = {
 };
 
 const names = ['أحمد', 'ليان', 'محمد', 'سارة', 'يوسف', 'مريم', 'عمر', 'هبة', 'خالد', 'نور', 'كريم', 'جنى'];
-const students = names.map((name, i) => ({ id: `s${String(i + 1).padStart(2, '0')}`, name, className: 'السادس أ' }));
+const students = names.map((name, i) => ({ id: `s${String(i + 1).padStart(2, '0')}`, name, className: 'الرابع أ' }));
 
 const statusOf = (s) => (s >= 70 ? 'green' : s >= 40 ? 'yellow' : 'red');
 const ev = {

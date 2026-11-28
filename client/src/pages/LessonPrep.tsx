@@ -14,6 +14,88 @@ const METHODS = [
   { id: 'custom', label: 'طريقة مخصّصة', text: '' },
 ];
 
+const QUALITY: Record<string, { label: string; color: string }> = {
+  clean: { label: 'نص واضح', color: 'var(--st-strong)' },
+  partial: { label: 'قراءة جزئية', color: 'var(--st-dev)' },
+  unreadable: { label: 'تعذّرت القراءة آلياً — يحتاج مراجعة المعلم', color: 'var(--st-weak)' },
+};
+// Book lessons the demo lesson's engine can teach today (grade 4 book, unit 4).
+const SUPPORTED = (bookId: string, unit: number | null, n: number) => bookId === 'math-g4-term1' && unit === 4 && n <= 3;
+
+/** Step 1: textbook library built from text-only extraction (no AI). */
+function Library({ onUse, fallbackTitle }: { onUse: () => void; fallbackTitle: string }) {
+  const { data: books, error } = useApi<any[]>('/textbooks');
+  const [open, setOpen] = React.useState<{ bookId: string; unit: number | null; number: number } | null>(null);
+  const { data: preview } = useApi<any>(open ? `/textbooks/${open.bookId}/lessons/${open.unit}/${open.number}` : null, [open]);
+  if (error) return <div className="card p-5" style={{ color: 'var(--st-weak)' }}>تعذّر تحميل المكتبة: {error}</div>;
+  if (!books) return <div className="card p-5 muted">جارٍ تحميل المكتبة…</div>;
+  if (!books.length) return (
+    <div className="card p-5 space-y-2">
+      <h2 className="font-bold">مكتبة الكتب المدرسية</h2>
+      <p className="muted text-sm">لم يُستخرج أي كتاب على هذا الجهاز بعد. شغّل: <code dir="ltr">npm run textbook --prefix server -- file.pdf book-id "العنوان" الصف</code></p>
+      <button className="btn btn-primary" onClick={onUse}>المتابعة بالدرس الحالي: {fallbackTitle}</button>
+    </div>
+  );
+  return (
+    <div className="card p-5 space-y-4">
+      <h2 className="font-bold">مكتبة الكتب المدرسية</h2>
+      {books.map((b) => (
+        <div key={b.id} className="rounded-xl p-3 space-y-2" style={{ background: 'var(--surface-2)' }}>
+          <div className="flex flex-wrap items-center gap-2">
+            <b>📘 {b.titleAr}</b>
+            <span className="text-xs muted">{b.stats.pages} صفحة · واضحة {b.stats.clean} · جزئية {b.stats.partial} · تعذّرت {b.stats.unreadable}</span>
+          </div>
+          <p className="text-xs muted">استخراج نصّي دون ذكاء اصطناعي. {b.sourceNote}</p>
+          {b.units.filter((u: any) => b.lessons.some((l: any) => l.unit === u.number)).map((u: any) => (
+            <div key={u.number}>
+              <div className="text-sm font-bold">الوحدة {u.number}: {u.titleAr}</div>
+              <div className="flex flex-wrap gap-1 mt-1">
+                {b.lessons.filter((l: any) => l.unit === u.number).map((l: any) => {
+                  const sel = !!open && open.bookId === b.id && open.unit === l.unit && open.number === l.number;
+                  return (
+                    <button key={l.number} className="btn btn-ghost !py-1 !px-2 text-xs" aria-pressed={sel}
+                      style={sel ? { outline: '3px solid var(--primary)' } : SUPPORTED(b.id, l.unit, l.number) ? { borderColor: 'var(--olive)' } : undefined}
+                      onClick={() => setOpen({ bookId: b.id, unit: l.unit, number: l.number })}>
+                      {SUPPORTED(b.id, l.unit, l.number) ? '✓ ' : ''}{l.titleAr} <span className="muted">(ص {l.startPrintedPage ?? l.startPdfPage})</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+          {b.lessons.length < 6 && <p className="text-xs muted">بعض دروس هذا الكتاب لم تُفهرس لأن عناوينها لم تُقرأ بوضوح.</p>}
+        </div>
+      ))}
+      {open && preview && (
+        <div className="rounded-xl p-3 space-y-2 bubble-in" style={{ border: '1px solid var(--border)' }}>
+          <div className="flex flex-wrap items-center gap-2">
+            <b>معاينة: {preview.lesson.titleAr}</b>
+            {SUPPORTED(open.bookId, open.unit, open.number)
+              ? <button className="btn btn-primary !py-1 text-sm ms-auto" onClick={onUse}>استخدام هذا الدرس</button>
+              : <span className="text-xs ms-auto" style={{ color: 'var(--st-dev)' }}>بنك الأسئلة لهذا الدرس غير متوفر بعد في النموذج الأولي.</span>}
+          </div>
+          <div className="max-h-72 overflow-y-auto space-y-2 text-sm">
+            {preview.pages.map((p: any) => (
+              <div key={p.page}>
+                <div className="text-xs font-bold" style={{ color: QUALITY[p.quality].color }}>صفحة {p.page} — {QUALITY[p.quality].label}{p.droppedLines ? ` (حُذف ${p.droppedLines} سطراً غير مقروء)` : ''}</div>
+                {p.lines.slice(0, 6).map((l: string, i: number) => <p key={i} className="muted">{l}</p>)}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Book excerpt that grounds a concept, with the printed page number. */
+function ConceptSource({ id }: { id: string }) {
+  const { data } = useApi<any>(`/concepts/${id}/source`);
+  if (!data?.available || !data.rules.length) return null;
+  const r = data.rules[0];
+  return <p className="w-full text-xs muted">📖 {data.lessonTitleAr} (ص {r.page}): «{r.text}»</p>;
+}
+
 export default function LessonPrep() {
   const { data: lesson } = useApi<any>('/lesson');
   const { data: concepts } = useApi<Concept[]>('/concepts');
@@ -98,17 +180,7 @@ export default function LessonPrep() {
         </ol>
       </div>
 
-      {step === 1 && (
-        <div className="card p-5 space-y-3">
-          <h2 className="font-bold">مكتبة الكتب المدرسية</h2>
-          <button className="card p-4 w-full text-start hover:-translate-y-0.5 transition-transform" style={{ outline: '3px solid var(--primary)' }} onClick={() => setStep(2)}>
-            <b>الرياضيات — الصف السادس · الوحدة: الكسور</b>
-            <div>الدرس: {lesson.title}</div>
-            <div className="text-xs muted">{lesson.sourceNote}</div>
-          </button>
-          <p className="text-xs muted">رفع ملف PDF وتحليله تلقائياً غير مفعّل في هذا النموذج الأولي.</p>
-        </div>
-      )}
+      {step === 1 && <Library onUse={() => setStep(2)} fallbackTitle={lesson.title} />}
 
       {step === 2 && (
         <div className="card p-5 space-y-3">
@@ -121,6 +193,7 @@ export default function LessonPrep() {
                   style={coverage[c.id] === k ? { outline: `3px solid ${COV[k].color}`, color: COV[k].color, fontWeight: 800 } : undefined}
                   onClick={() => setCoverage((cv) => ({ ...cv, [c.id]: k }))}>{COV[k].icon} {COV[k].label}</button>
               ))}
+              <ConceptSource id={c.id} />
             </div>
           ))}
           <div className="flex gap-2"><button className="btn btn-ghost" onClick={() => setStep(1)}>رجوع</button>

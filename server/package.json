@@ -9,7 +9,8 @@
     "ai:test": "tsx scripts/ai-test.ts",
     "test:engine": "tsx scripts/engine-test.ts",
     "seed": "node scripts/make-seed.mjs",
-    "ai:agents": "tsx scripts/ai-agents-test.ts"
+    "ai:agents": "tsx scripts/ai-agents-test.ts",
+    "textbook": "node scripts/extract-textbook.mjs"
   },
   "dependencies": {
     "cors": "^2.8.5",

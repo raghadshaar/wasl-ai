@@ -41,7 +41,12 @@ DONE (works end to end on shared db.json):
 - Catch-up (/student/:id/catchup): db.timeline (teacher-published days) → POST /api/students/:id/catchup {dates} → summary + exercise per missed concept (skips mastered); POST /api/students/:id/practice verifies by arithmetic and applies mastery.
 - 3-step lesson prep (/teacher/prep): library pick → coverage covered/partial/not_covered per concept → method (book/profile/custom) + notes (typed or Web Speech dictation) → POST /api/lesson/notes (Gemini notes.md, raw fallback) → POST /api/lesson/publish (version++, coverage, style, notes; returns materials from the approved bank). Verified: published in 23 s.
 - gemini.ts: hard overall deadline per call (retries never exceed timeout).
-NOT BUILT (cut for time): PDF upload/extraction, coverage NOT yet enforced by the tutor engine, triangles, AI-generated activity drafts, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
+- Textbooks (text-only, NO AI): `npm run textbook --prefix server -- <pdf> <bookId> "<title>" <grade>` (scripts/extract-textbook.mjs, poppler pdftotext; copies the PDF to an ASCII temp name). Output server/data/textbooks/<id>.json is GIT-IGNORED (copyrighted, watermarked) — regenerate on each machine. Keeps only clean lines; pages flagged clean/partial/unreadable. Index from the contents page (strategy A) or "الدرس(N)" headers (B).
+  - math-g4-term1 = D:/Downloads/كتاب الرياضيات للصف الرابع الفصل الأول الطبعة الرابعة 2022.pdf — unit 4 fractions indexed exactly (المتكافئة p68–72, مقارنة p73–75, جمع وطرح p76–79 printed); unit 5 has زوايا المثلث (pdf 108–111). Units 1–3 mostly not indexed (scrambled headings).
+  - math-g5-part1 = D:/Downloads/6ae54746370aa0.94373212-secured.pdf — no add/subtract fractions; LCM lesson pdf 23–27.
+  - src/textbooks.ts: GET /api/textbooks, /api/textbooks/:id/lessons/:unit/:n, /api/concepts/:id/source; conceptRules() feeds the tutor (textbookRules → tutor.md) and the local fallback adds «📖 من كتابك (ص N)». Lesson prep step 1 = real library with page quality.
+  - Demo lesson relabelled to grade 4 (class الرابع أ) to match the book.
+NOT BUILT (cut for time): PDF upload from the UI (extraction is a CLI script), coverage NOT yet enforced by the tutor engine, triangles, AI-generated activity drafts, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
 CONTENT IS HAND-WRITTEN (labeled in UI), not from the textbook PDFs.
 
 ## Tests and results (2026-11-28)

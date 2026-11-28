@@ -67,6 +67,7 @@ export async function aiTutor(input: {
   hintLevel?: number;
   currentExercise?: string;
   evidence?: string;
+  textbookRules?: { text: string; page: number | null }[]; // RAG: approved textbook excerpts
 }): Promise<TutorOut | null> {
   if (!AI_ENABLED() || budget() < 3000) return null;
   const frac = { type: 'ARRAY', items: { type: 'INTEGER' } };

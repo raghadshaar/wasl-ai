@@ -11,7 +11,7 @@ function LessonSetup() {
   if (!lesson) return null;
   return (
     <div className="card p-4">
-      <h2 className="font-bold">📚 {lesson.title} — الصف {lesson.grade === 6 ? 'السادس' : lesson.grade}</h2>
+      <h2 className="font-bold">📚 {lesson.title} — الصف {lesson.grade === 4 ? 'الرابع' : lesson.grade}</h2>
       <p className="text-xs muted mb-2">{lesson.sourceNote}</p>
       <ul className="text-sm space-y-1 mb-3">{lesson.objectives.map((o: string) => <li key={o}>☑ {o}</li>)}</ul>
       <label className="text-sm font-bold" htmlFor="style">تعليمات أسلوب التدريس للمعلم المساند الذكي</label>
@@ -35,7 +35,7 @@ export default function TeacherHome() {
     <div className="max-w-7xl mx-auto px-4 py-6 space-y-4">
       <div className="flex items-end justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-2xl font-bold">لوحة المعلم — صف السادس أ</h1>
+          <h1 className="text-2xl font-bold">لوحة المعلم — صف الرابع أ</h1>
           <p className="muted text-sm">Learning X-Ray: صورة الصف مبنية على إجابات الطلاب الفعلية فقط.</p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -5,6 +5,7 @@ import type { AiSource, Attempt, ConceptId, Db, Exercise, Message, Question, Ses
 import { applyMastery } from './mastery.js';
 import { checkExercise, exerciseText, extractFinal, fmt, fracEq, parseValue, simplify } from './fractions.js';
 import { aiDiagnose, aiFreeQuestion, aiTutor, runtime } from '../ai/agents.js';
+import { conceptRules } from '../textbooks.js';
 
 export interface XRay {
   gapConceptId: ConceptId | null;
@@ -72,13 +73,16 @@ function pickExercise(db: Db, gap: ConceptId, ctx: SessionCtx): Exercise {
 async function explainAndExercise(db: Db, s: Session, gap: ConceptId, mode: 'explain' | 'simpler', evidence: string): Promise<Message[]> {
   const ctx = s.ctx!;
   const concept = db.concepts.find((c) => c.id === gap)!;
-  const ai = await aiTutor({ mode, concept, teacherStyle: db.lesson.teacherStyle, evidence });
+  const textbookRules = conceptRules(gap);
+  const ai = await aiTutor({ mode, concept, teacherStyle: db.lesson.teacherStyle, evidence, textbookRules });
   const ex = ai?.exercise ?? pickExercise(db, gap, ctx);
   ctx.exercise = ex;
   ctx.hints = 0;
   ctx.pendingPrompt = `تمرين: ${exerciseText(ex)}`;
   const bank = db.remedial[gap];
-  const explanation = ai?.messageAr ?? (mode === 'explain' ? bank.explanations[0] : 'لا بأس، لنجرّب تمريناً أبسط خطوة بخطوة. ' + bank.explanations[1]);
+  const bookLine = textbookRules[0] ? `
+📖 من كتابك (ص ${textbookRules[0].page}): «${textbookRules[0].text.replace(/^(أتعل|أستنت|أسـتنت)S*s*:s*/, '')}»` : '';
+  const explanation = ai?.messageAr ?? (mode === 'explain' ? bank.explanations[0] + bookLine : 'لا بأس، لنجرّب تمريناً أبسط خطوة بخطوة. ' + bank.explanations[1]);
   return [m(explanation, 'explain', ai ? 'gemini' : 'local-rules'), m(ctx.pendingPrompt, 'exercise')];
 }
 
