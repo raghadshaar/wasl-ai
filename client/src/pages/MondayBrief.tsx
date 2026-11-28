@@ -4,7 +4,7 @@ import { RichText, SourceBadge, useApi } from '../lib';
 export default function MondayBrief() {
   const { data, error, reload } = useApi<any>('/teacher/brief');
   return (
-    <div className="max-w-5xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-5xl mx-auto space-y-4">
       <div className="card tatreez p-6">
         <div className="flex items-center gap-2 flex-wrap">
           <h1 className="text-2xl font-bold">☀️ موجز العودة — ماذا حدث في أيام الغياب؟</h1>
@@ -44,7 +44,7 @@ export default function MondayBrief() {
             <div className="card p-4 text-sm space-y-1">
               <div>📝 جلسات تنتظر مراجعتك: <b>{data.pendingReviews}</b></div>
               <div>🧩 نتائج الوسائل التفاعلية: <b>{data.activities.firstAttemptCorrect}</b> صحيحة من المحاولة الأولى من أصل <b>{data.activities.count}</b></div>
-              <Link to="/teacher" className="btn btn-ghost !py-1 text-sm mt-2">فتح الخريطة الحرارية</Link>
+              <Link to="/teacher/xray" className="btn btn-ghost !py-1 text-sm mt-2">فتح الأشعة التعليمية</Link>
             </div>
           </div>
         </div>

@@ -18,9 +18,9 @@ export default function TeacherStudent() {
   const sessions = data.sessions.filter((s: any) => s.endedAt);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 grid lg:grid-cols-[380px_1fr] gap-4">
+    <div className="max-w-6xl mx-auto grid lg:grid-cols-[380px_1fr] gap-4">
       <div className="space-y-4">
-        <Link to="/teacher" className="text-sm" style={{ color: 'var(--primary)' }}>→ العودة إلى الصف</Link>
+        <Link to="/teacher/xray" className="text-sm" style={{ color: 'var(--primary)' }}>→ العودة إلى الأشعة التعليمية</Link>
         <div className="card p-4">
           <h1 className="text-xl font-bold">{data.student.name}</h1>
           <div className="flex flex-wrap gap-1 mt-2">{concepts.map((c) => <StatusChip key={c.id} m={data.mastery[c.id]} name={c.nameAr} />)}</div>

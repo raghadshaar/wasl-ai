@@ -50,7 +50,7 @@ export default function CatchUp() {
   const allDone = path && path.steps.every((s) => done[s.conceptId] || s.alreadyStrong);
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <div className="card tatreez p-6">
         <h1 className="text-2xl font-bold">🎒 العودة من الغياب</h1>
         <p className="muted">اختر الأيام التي غبت فيها، وسيبني لك «وَصْل» مساراً قصيراً من دروس معلمك المنشورة.</p>

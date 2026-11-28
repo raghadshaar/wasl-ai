@@ -153,7 +153,7 @@ export default function LessonPrep() {
   if (published) {
     const secs = Math.round((Date.now() - t0) / 1000);
     return (
-      <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+      <div className="max-w-3xl mx-auto space-y-4">
         <div className="card tatreez p-6 bubble-in">
           <h1 className="text-2xl font-bold">✅ نُشر الدرس (الإصدار {published.lesson.version})</h1>
           <p className="muted">استغرق التحضير {secs} ثانية. «وَصْل» يستخدم الآن أسلوبك المعتمد في كل شرح وتلميح.</p>
@@ -176,7 +176,7 @@ export default function LessonPrep() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <div className="card tatreez p-5">
         <h1 className="text-2xl font-bold">📚 تحضير الدرس في 3 خطوات</h1>
         <ol className="flex gap-1 mt-3 text-xs">

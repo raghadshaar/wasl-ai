@@ -69,7 +69,7 @@ export default function ComparePage() {
   );
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-6xl mx-auto space-y-4">
       <div className="card tatreez p-5 space-y-3">
         <h1 className="text-2xl font-bold">👥 طالبان، سؤال واحد، تدخّلان مختلفان</h1>
         <p className="muted text-sm">المعلم نفسه، الدرس نفسه، السؤال نفسه — لكن «وَصْل» يختار التدخّل حسب أدلة كل طالب.</p>

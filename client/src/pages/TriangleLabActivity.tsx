@@ -113,7 +113,7 @@ export default function TriangleLabActivity() {
 
   const field = { background: 'var(--surface-2)', border: '1px solid var(--border)', color: 'var(--text)' };
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6 space-y-4">
+    <div className="max-w-3xl mx-auto space-y-4">
       <div className="card tatreez p-5">
         <div className="flex items-center gap-2 flex-wrap">
           <h1 className="text-xl font-bold">📐 مختبر زوايا المثلث</h1>

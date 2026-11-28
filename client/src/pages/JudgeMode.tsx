@@ -31,7 +31,7 @@ export default function JudgeMode() {
   React.useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
   const secs = start ? Math.floor((now - start) / 1000) : 0;
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-4">
+    <div className="max-w-4xl mx-auto space-y-4">
       <div className="card tatreez p-6 flex flex-wrap items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold">🎬 وضع لجنة التحكيم — 5 دقائق</h1>

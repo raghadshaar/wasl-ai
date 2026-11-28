@@ -75,7 +75,7 @@ export default function SessionPage() {
   const quick = ['ليش؟', 'أعطني مثالاً آخر', 'لا أعرف من أين أبدأ'];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-4 grid lg:grid-cols-[1fr_400px] gap-4">
+    <div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_320px] gap-4">
       {/* Chat (right side in RTL) */}
       <section className="card flex flex-col h-[calc(100vh-150px)] min-h-[480px]">
         <div className="flex items-center gap-2 p-3" style={{ borderBottom: '1px solid var(--border)' }}>
@@ -151,7 +151,7 @@ export default function SessionPage() {
               <li>➡️ {summary.student.nextStep}</li>
             </ul>
             <div className="mt-5 flex gap-2">
-              <Link to="/student" className="btn btn-primary">العودة</Link>
+              <Link to={`/student/${id}`} className="btn btn-primary">العودة إلى رحلتي</Link>
               <Link to={`/teacher/student/${id}`} className="btn btn-ghost">ماذا يرى المعلم؟</Link>
             </div>
           </div>

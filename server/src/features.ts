@@ -6,6 +6,7 @@ import { aiBrief, aiIntervention, aiStructureNotes } from './ai/agents.js';
 import { applyMastery } from './engine/mastery.js';
 import { normalizeDigits } from './engine/fractions.js';
 import { checkEx, exerciseExpect, exerciseText, readAnswer } from './engine/answers.js';
+import { conceptRules } from './textbooks.js';
 
 export const lessonOf = (db: Db, req: Request) => scope(db, String(req.query.lesson ?? req.body?.lessonId ?? ''));
 const cname = (L: LessonPack, id: ConceptId) => L.concepts.find((c) => c.id === id)?.nameAr ?? id;
@@ -158,6 +159,26 @@ export function registerFeatures(app: Express) {
     if (correct) applyMastery(db, studentId, conceptId, 'correct', `مسار التعويض: ${exerciseText(ex).replace(/[⟨⟩]/g, '')} ← ${ans.display}`);
     writeDb(db);
     res.json({ correct, hintAr: correct ? null : L.remedial[conceptId].hints[0], mastery: db.mastery[studentId] ?? {} });
+  });
+
+  // ---------------- Concept card materials (from the approved lesson bank + textbook excerpt) ----------------
+  app.get('/api/concepts/:id/material', (req, res) => {
+    const db = readDb();
+    const L = lessonOf(db, req);
+    const c = L.concepts.find((x) => x.id === req.params.id);
+    if (!c || !L.remedial[c.id]) return res.status(404).json({ error: 'not found' });
+    const r = L.remedial[c.id];
+    const rule = conceptRules(c.id)[0] ?? null;
+    res.json({
+      id: c.id,
+      nameAr: c.nameAr,
+      summaryAr: L.timeline.find((t) => t.conceptId === c.id)?.summaryAr ?? c.description,
+      explanationAr: r.explanations[0],
+      simpleAr: r.explanations[1] ?? r.explanations[0],
+      exerciseAr: exerciseText(r.exercises[0]),
+      bookRule: rule,
+      coverage: L.lesson.coverage?.[c.id] ?? 'covered',
+    });
   });
 
   // ---------------- 3-step lesson prep ----------------

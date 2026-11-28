@@ -10,7 +10,7 @@ const Section = ({ title, items }: { title: string; items: string[] }) => (
 export default function AiDeclaration() {
   const { data: st } = useApi<any>('/ai/status');
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-4">
+    <div className="max-w-4xl mx-auto space-y-4">
       <div className="card tatreez p-6">
         <h1 className="text-2xl font-bold">تصريح استخدام الذكاء الاصطناعي</h1>
         <p className="muted mt-1">الذكاء الاصطناعي في «وَصْل» يدعم ويحلّل، والمعلم يعلّم ويعتمد.</p>

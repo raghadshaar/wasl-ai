@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import KnowledgeMap from '../components/KnowledgeMap';
+import { Heading } from '../components/Shell';
 import { ACTIVITY_INFO, api, getLessonId, SourceBadge, STATUS, statusOf, useApi, type Concept, type Student } from '../lib';
 
 function LessonSetup() {
@@ -32,21 +33,11 @@ export default function TeacherHome() {
   const stats = map ? Object.fromEntries(map.map((m) => [m.conceptId, m])) : undefined;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-4">
-      <div className="flex items-end justify-between flex-wrap gap-2">
-        <div>
-          <h1 className="text-2xl font-bold">لوحة المعلم — صف الرابع أ</h1>
-          <p className="muted text-sm">Learning X-Ray: صورة الصف مبنية على إجابات الطلاب الفعلية فقط.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/teacher/brief" className="btn btn-secondary text-sm">☀️ موجز العودة</Link>
-          <Link to="/teacher/prep" className="btn btn-primary text-sm">📚 تحضير ونشر الدرس</Link>
-          <Link to="/compare" className="btn btn-ghost text-sm">👥 طالب أ مقابل طالب ب</Link>
-        </div>
-      </div>
+    <div className="max-w-7xl mx-auto space-y-4">
+      <Heading title="الأشعة التعليمية" subtitle="صورة الصف مبنية على إجابات الطلاب الفعلية فقط — اضغط على اسم طالب لرؤية الأدلة واعتماد الفجوات." />
       {error && <p style={{ color: 'var(--st-weak)' }}>تعذّر التحميل: {error}</p>}
 
-      <div className="grid lg:grid-cols-[1fr_380px] gap-4">
+      <div className="grid xl:grid-cols-[1fr_380px] gap-4">
         {/* Heatmap students x concepts */}
         <div className="card p-4 overflow-x-auto">
           <h2 className="font-bold mb-3">🔬 خريطة حرارية: الطلاب × المفاهيم</h2>
