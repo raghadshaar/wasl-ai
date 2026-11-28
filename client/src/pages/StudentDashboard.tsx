@@ -62,6 +62,7 @@ export default function StudentDashboard() {
   const { data: lesson } = useApi<any>('/lesson');
   const { data, error, reload } = useApi<any>(`/students/${id}`);
   const [open, setOpen] = React.useState<{ c: Concept; mode: Mode } | null>(null);
+  const { data: published } = useApi<any>('/custom-activities?published=1');
   if (error) return <p style={{ color: 'var(--st-weak)' }}>تعذّر التحميل: {error}</p>;
   if (!data || !concepts) return <p className="muted">جارٍ التحميل…</p>;
   const m = data.mastery;
@@ -129,6 +130,21 @@ export default function StudentDashboard() {
           <span className="btn btn-secondary mt-auto self-start text-sm">ابدأ النشاط<ArrowLeft size={16} /></span>
         </Link>
       </div>
+
+      {published?.activities?.length > 0 && (
+        <section className="mt-4">
+          <PanelHeader title="وسائل نشرها معلمك" subtitle="أنشطة قصيرة تتعلّم فيها بيدك" />
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {published.activities.map((a: any) => (
+              <Link key={a.id} to={`/student/${id}/activity/${a.id}`} className="card p-4 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
+                <Puzzle size={24} style={{ color: 'var(--secondary)', flexShrink: 0 }} />
+                <span><b>{a.title}</b><br /><span className="text-xs muted">{a.objectiveAr}</span></span>
+                <ArrowLeft size={16} className="ms-auto muted" />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {open && <ConceptModal concept={open.c} mode={open.mode} studentId={id!} onClose={() => setOpen(null)} onDone={reload} />}
     </>

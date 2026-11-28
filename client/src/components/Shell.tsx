@@ -55,7 +55,7 @@ const TEACHER_NAV: NavItem[] = [
   { to: '/teacher/brief', label: 'موجز العودة', icon: SunMedium },
   { to: '/teacher/prep', label: 'تحضير الدرس ونشره', icon: BookOpen },
   { to: '/compare', label: 'طالب أ وطالب ب', icon: Users },
-  { to: '/activity/preview', label: 'الوسيلة التفاعلية', icon: Puzzle },
+  { to: '/teacher/activities', label: 'الوسائل التفاعلية', icon: Puzzle },
 ];
 const studentNav = (id: string): NavItem[] => [
   { to: `/student/${id}`, label: 'رحلتي', icon: Home, end: true },
@@ -72,7 +72,8 @@ const GENERAL_NAV: NavItem[] = [
 const TITLES: [RegExp, string][] = [
   [/^\/teacher\/xray/, 'الأشعة التعليمية'], [/^\/teacher\/brief/, 'موجز العودة'], [/^\/teacher\/prep/, 'تحضير الدرس ونشره'],
   [/^\/teacher\/student\//, 'تفاصيل الطالب'], [/^\/teacher/, 'نظرة عامة'], [/^\/compare/, 'طالب أ وطالب ب'],
-  [/^\/activity\/preview/, 'معاينة الوسيلة التفاعلية'], [/^\/student\/[^/]+\/session/, 'المعلم المساند الذكي'],
+  [/^\/activity\/preview/, 'معاينة الوسيلة التفاعلية'], [/^\/teacher\/activities\/[^/]+\/preview/, 'معاينة كطالب'],
+  [/^\/teacher\/activities\/[^/]+/, 'تحرير الوسيلة'], [/^\/teacher\/activities/, 'الوسائل التفاعلية'], [/^\/student\/[^/]+\/activity\/[^/]+/, 'وسيلة من معلمك'], [/^\/student\/[^/]+\/session/, 'المعلم المساند الذكي'],
   [/^\/student\/[^/]+\/activity/, 'الوسيلة التفاعلية'], [/^\/student\/[^/]+\/catchup/, 'العودة من الغياب'],
   [/^\/student\/[^/]+$/, 'رحلتي'], [/^\/student$/, 'اختيار الطالب'], [/^\/ai/, 'تصريح استخدام الذكاء الاصطناعي'], [/^\/judge/, 'وضع التحكيم'],
 ];
@@ -141,7 +142,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const { data: students } = useApi<any[]>('/students');
   const student = students?.find((s) => s.id === (pathStudent ?? (isStudent ? studentId : undefined)));
   const items = isStudent ? (pathStudent ? studentNav(pathStudent) : []) : TEACHER_NAV;
-  const title = TITLES.find(([re]) => re.test(loc.pathname))?.[1] ?? 'وَصْل';
+  // Most specific match wins (longest pattern), so /teacher/activities/x is not titled «نظرة عامة».
+  const title = TITLES.filter(([re]) => re.test(loc.pathname)).sort((a, b) => b[0].source.length - a[0].source.length)[0]?.[1] ?? 'وَصْل';
   const today = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
   const link = ({ isActive }: { isActive: boolean }) => `nav-item ${isActive ? 'active' : ''}`;

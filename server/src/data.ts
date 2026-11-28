@@ -109,6 +109,30 @@ export interface Db {
   sessions: Session[];
   activities?: ActivityResult[];
   extraLessons?: Record<string, LessonPack>;
+  customActivities?: ActivitySpec[];
+}
+
+// ---- Teacher-created interactive activities: a validated SPEC rendered by predefined components (never AI code) ----
+export type ActivityTemplate = 'fractionBars' | 'triangleAngles';
+export type ActivityStepKind = 'predict' | 'explore' | 'observe' | 'conclude' | 'demo' | 'independent';
+/** fractionBars: top bar shows base (n/d); student shades `parts`-bar to an equal amount. triangleAngles: angles a, b (third = 180 − a − b). */
+export type ActivityConfig = { base: [number, number]; parts: number } | { a: number; b: number };
+export interface ActivitySpec {
+  id: string;
+  lessonId: string;
+  skillId: ConceptId;
+  objectiveAr: string;
+  title: string;
+  method: 'inquiry' | 'practice';
+  template: ActivityTemplate;
+  templateReason: string;
+  config: ActivityConfig;
+  steps: { id: string; kind: ActivityStepKind; instruction: string; hints: string[] }[];
+  checkpoint: { question: string; config: ActivityConfig; explanation: string };
+  status: 'draft' | 'published';
+  source: AiSource;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /** One lesson with its own concepts, question bank and timeline. The first lesson lives at the top level of Db. */

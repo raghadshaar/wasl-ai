@@ -8,7 +8,7 @@ import { api } from '../lib';
  * Preview mode (/activity/preview) uses the same player and writes NO student records.
  */
 
-function Bar({ parts, shaded, onToggle, label, highlight }: {
+export function Bar({ parts, shaded, onToggle, label, highlight }: {
   parts: number; shaded: boolean[]; onToggle?: (i: number) => void; label: string; highlight?: boolean;
 }) {
   return (

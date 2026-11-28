@@ -25,7 +25,7 @@ export default function TeacherDashboard() {
     { to: '/teacher/brief', icon: SunMedium, title: 'موجز العودة', desc: 'ماذا أعيد تدريسه بعد الانقطاع؟' },
     { to: '/teacher/prep', icon: BookOpen, title: 'تحضير الدرس ونشره', desc: 'من الكتاب إلى الطلاب في أقل من دقيقة' },
     { to: '/compare', icon: Users, title: 'طالب أ وطالب ب', desc: 'السؤال نفسه، تدخّل مختلف' },
-    { to: '/activity/preview', icon: Puzzle, title: 'الوسيلة التفاعلية', desc: 'معاينة كطالب دون تسجيل' },
+    { to: '/teacher/activities', icon: Puzzle, title: 'الوسائل التفاعلية', desc: 'أنشئ وسيلة من هدف واحد وانشرها' },
   ];
 
   return (

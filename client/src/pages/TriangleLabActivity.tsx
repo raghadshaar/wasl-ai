@@ -12,7 +12,7 @@ const STEP_NAMES = ['توقّع', 'استكشف', 'لاحِظ', 'استنتج', 
 const rad = (d: number) => (d * Math.PI) / 180;
 
 /** Triangle with angles A (left vertex) and B (right vertex), base fixed; apex by the law of sines. */
-function Triangle({ A, B, hideC = false }: { A: number; B: number; hideC?: boolean }) {
+export function Triangle({ A, B, hideC = false }: { A: number; B: number; hideC?: boolean }) {
   const C = 180 - A - B;
   const L = 240;
   const d = (L * Math.sin(rad(B))) / Math.sin(rad(A + B)); // side from left vertex to apex
@@ -35,7 +35,7 @@ function Triangle({ A, B, hideC = false }: { A: number; B: number; hideC?: boole
 }
 
 /** The three angles "cut and placed" side by side on a straight line: they always fill a straight angle (180°). */
-function StraightLine({ A, B }: { A: number; B: number }) {
+export function StraightLine({ A, B }: { A: number; B: number }) {
   const C = 180 - A - B;
   const r = 80, cx = 110, cy = 100;
   const wedge = (from: number, to: number, color: string, pattern: string, text: string) => {

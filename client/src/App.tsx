@@ -15,6 +15,8 @@ import ComparePage from './pages/ComparePage';
 import MondayBrief from './pages/MondayBrief';
 import CatchUp from './pages/CatchUp';
 import LessonPrep from './pages/LessonPrep';
+import ActivityBuilder, { ActivityEditor } from './pages/ActivityBuilder';
+import CustomActivityPlayer from './pages/CustomActivityPlayer';
 import { getLessonId } from './lib';
 
 /** The interactive tool published for the selected lesson. */
@@ -39,6 +41,10 @@ export default function App() {
                 <Route path="/teacher/prep" element={<LessonPrep />} />
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/activity/preview" element={<Activity />} />
+                <Route path="/teacher/activities" element={<ActivityBuilder />} />
+                <Route path="/teacher/activities/:actId" element={<ActivityEditor />} />
+                <Route path="/teacher/activities/:actId/preview" element={<CustomActivityPlayer />} />
+                <Route path="/student/:id/activity/:actId" element={<CustomActivityPlayer />} />
                 <Route path="/student" element={<StudentHome />} />
                 <Route path="/student/:id" element={<StudentDashboard />} />
                 <Route path="/student/:id/session" element={<SessionPage />} />

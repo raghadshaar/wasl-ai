@@ -8,6 +8,7 @@ import { handleMessage, startSession } from './engine/session.js';
 import { applyMastery } from './engine/mastery.js';
 import { lessonOf, registerFeatures } from './features.js';
 import { registerTextbooks } from './textbooks.js';
+import { registerActivityBuilder } from './activities.js';
 
 const app = express();
 app.use(cors());
@@ -252,6 +253,7 @@ app.post('/api/demo/reset', (_req, res) => {
 
 registerFeatures(app);
 registerTextbooks(app);
+registerActivityBuilder(app);
 
 const PORT = Number(process.env.PORT) || 3001;
 app.listen(PORT, () => console.log(`Wasl server listening on http://localhost:${PORT}`));
