@@ -81,7 +81,7 @@ async function explainAndExercise(db: Db, s: Session, gap: ConceptId, mode: 'exp
   ctx.pendingPrompt = `تمرين: ${exerciseText(ex)}`;
   const bank = db.remedial[gap];
   const bookLine = textbookRules[0] ? `
-📖 من كتابك (ص ${textbookRules[0].page}): «${textbookRules[0].text.replace(/^(أتعل|أستنت|أسـتنت)S*s*:s*/, '')}»` : '';
+📖 من كتابك (ص ${textbookRules[0].page}): «${textbookRules[0].text.replace(/^[^:]{0,16}:s*/, '').replace(/ـ/g, '')}»` : '';
   const explanation = ai?.messageAr ?? (mode === 'explain' ? bank.explanations[0] + bookLine : 'لا بأس، لنجرّب تمريناً أبسط خطوة بخطوة. ' + bank.explanations[1]);
   return [m(explanation, 'explain', ai ? 'gemini' : 'local-rules'), m(ctx.pendingPrompt, 'exercise')];
 }
