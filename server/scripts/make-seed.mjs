@@ -168,6 +168,122 @@ const timeline = [
   { date: "2026-11-25", conceptId: "F3", titleAr: "جمع الكسور", summaryAr: "نوحّد المقامات، ثم نجمع البسطين ونُبقي المقام كما هو." },
   { date: "2026-11-26", conceptId: "F4", titleAr: "طرح الكسور", summaryAr: "نوحّد المقامات، ثم نطرح البسطين ونُبقي المقام كما هو." },
 ];
-const db = { lesson, timeline, concepts, questions, probes, remedial, students, mastery, sessions };
+lesson.targetConceptId = 'F3';
+lesson.compareQuestionAr = 'كيف أحسب ١/٢ + ١/٤؟';
+
+// ---------------- Lesson 2: زوايا المثلث (grade 4 book, unit 5, lessons 2–3, pp. 97–107) ----------------
+const tri = {
+  lesson: {
+    id: 'L-TRI-1',
+    title: 'زوايا المثلث',
+    grade: 4,
+    sourceNote: 'مستند إلى كتاب الرياضيات للصف الرابع (الفصل الأول، ٢٠٢٢)، الوحدة الخامسة: الزوايا ص ٩٧–١٠٣، زوايا المثلث ص ١٠٤–١٠٧. الأسئلة والتمارين أعدّها الفريق.',
+    objectives: [
+      'أن يميّز الطالب الزاوية الحادة والقائمة والمنفرجة',
+      'أن يستنتج الطالب أن مجموع قياسات زوايا المثلث ١٨٠°',
+      'أن يجد الطالب قياس الزاوية المجهولة في المثلث دون استخدام المنقلة',
+      'أن يصنّف الطالب المثلث حسب زواياه',
+    ],
+    teacherStyle: 'أستخدم طريقة الكتاب: نقص زوايا المثلث الثلاث ونجمعها متجاورة على خط مستقيم فتكوّن زاوية مستقيمة قياسها ١٨٠°. ثم نطرح مجموع الزاويتين المعلومتين من ١٨٠. أطرح سؤالاً يقود الطالب ولا أعطي الجواب.',
+    version: 1,
+    publishedAt: '2026-11-25T08:00:00.000Z',
+    coverage: { T0: 'covered', T1: 'covered', T2: 'covered', T3: 'covered', T4: 'partial' },
+    targetConceptId: 'T3',
+    compareQuestionAr: 'كيف أجد قياس الزاوية الثالثة في مثلث؟',
+  },
+  concepts: [
+    { id: 'T0', nameAr: 'جمع الأعداد وطرحها', description: 'جمع وطرح أعداد ضمن ٣٦٠', prerequisites: [] },
+    { id: 'T1', nameAr: 'أنواع الزوايا', description: 'حادة أقل من ٩٠°، قائمة = ٩٠°، منفرجة أكبر من ٩٠° وأقل من ١٨٠°', prerequisites: [] },
+    { id: 'T2', nameAr: 'مجموع زوايا المثلث', description: 'مجموع قياسات زوايا أي مثلث = ١٨٠°', prerequisites: [] },
+    { id: 'T3', nameAr: 'إيجاد الزاوية المجهولة', description: 'الزاوية الثالثة = ١٨٠ − مجموع الزاويتين المعلومتين', prerequisites: ['T0', 'T2'] },
+    { id: 'T4', nameAr: 'تصنيف المثلث حسب زواياه', description: 'حاد الزوايا / قائم الزاوية / منفرج الزاوية', prerequisites: ['T1', 'T3'] },
+  ],
+  questions: [
+    { id: 'TQ1', text: '50° , 60°', promptAr: 'مثلث فيه زاويتان قياسهما ⟨50°⟩ و ⟨60°⟩. ما قياس الزاوية الثالثة؟', answer: '70', conceptIds: ['T3', 'T2', 'T0'], isProbe: false, errorPatterns: [
+      { answer: '110', gaps: ['T2'], explanationAr: 'جمع الزاويتين وتوقف، أو ظنّ أن المطلوب مجموعهما' },
+      { answer: '250', gaps: ['T2'], explanationAr: 'استخدم ٣٦٠ بدلاً من ١٨٠ مجموعاً لزوايا المثلث' },
+      { answer: '80', gaps: ['T0', 'T3'], explanationAr: 'خطأ في الطرح (١٨٠ − ١١٠) أو في خطوات إيجاد الزاوية' },
+      { answer: '130', gaps: ['T3'], explanationAr: 'طرح زاوية واحدة فقط من ١٨٠' },
+    ] },
+    { id: 'TQ2', text: '90° , 35°', promptAr: 'مثلث قائم الزاوية، إحدى زاويتيه الأخريين ⟨35°⟩. ما قياس الزاوية الثالثة؟', answer: '55', conceptIds: ['T3', 'T2', 'T0'], isProbe: false, errorPatterns: [
+      { answer: '125', gaps: ['T2'], explanationAr: 'جمع الزاويتين المعلومتين وتوقف' },
+      { answer: '235', gaps: ['T2'], explanationAr: 'استخدم ٣٦٠ بدلاً من ١٨٠' },
+      { answer: '65', gaps: ['T0'], explanationAr: 'خطأ في الطرح: ١٨٠ − ١٢٥' },
+      { answer: '145', gaps: ['T1', 'T3'], explanationAr: 'تجاهل الزاوية القائمة (٩٠°)' },
+    ] },
+    { id: 'TQ3', text: '30° , 40° , 110°', promptAr: 'مثلث قياسات زواياه ⟨30°⟩ و ⟨40°⟩ و ⟨110°⟩. ما نوعه حسب زواياه؟ (حاد الزوايا / قائم الزاوية / منفرج الزاوية)', choiceSet: 'triType', answer: 'منفرج الزاوية', conceptIds: ['T4', 'T1'], isProbe: false, errorPatterns: [
+      { answer: 'حاد الزوايا', gaps: ['T1', 'T4'], explanationAr: 'صنّف المثلث حسب أغلب زواياه، أو لم يميّز أن ١١٠° زاوية منفرجة' },
+      { answer: 'قائم الزاوية', gaps: ['T1'], explanationAr: 'خلط بين الزاوية القائمة والمنفرجة' },
+    ] },
+    { id: 'TQ4', text: '100° , 50° , 40°', promptAr: 'هل يمكن رسم مثلث قياسات زواياه ⟨100°⟩ و ⟨50°⟩ و ⟨40°⟩؟ (نعم / لا) — وضّح السبب.', choiceSet: 'yesNo', answer: 'لا', conceptIds: ['T2', 'T0'], isProbe: false, errorPatterns: [
+      { answer: 'نعم', gaps: ['T2'], explanationAr: 'لم يتحقق أن مجموع الزوايا يجب أن يساوي ١٨٠° (المجموع هنا ١٩٠°)' },
+    ] },
+    { id: 'TQ5', text: '80° , 60°', promptAr: 'قاس لؤي زاويتين في مثلث: ⟨80°⟩ و ⟨60°⟩. ما قياس الزاوية الثالثة؟', answer: '40', conceptIds: ['T3', 'T2', 'T0'], isProbe: false, errorPatterns: [
+      { answer: '140', gaps: ['T2'], explanationAr: 'جمع الزاويتين وتوقف' },
+      { answer: '220', gaps: ['T2'], explanationAr: 'استخدم ٣٦٠ بدلاً من ١٨٠' },
+      { answer: '50', gaps: ['T0'], explanationAr: 'خطأ في الطرح: ١٨٠ − ١٤٠' },
+    ] },
+  ],
+  probes: [
+    { id: 'P-T0', text: 'احسب: ⟨180 - 130⟩', answer: '50', conceptIds: ['T0'], errorPatterns: [], isProbe: true, probeConceptId: 'T0' },
+    { id: 'P-T1', text: 'زاوية قياسها ⟨120°⟩، ما نوعها؟ (حادة / قائمة / منفرجة)', choiceSet: 'angleType', answer: 'منفرجة', conceptIds: ['T1'], errorPatterns: [], isProbe: true, probeConceptId: 'T1' },
+    { id: 'P-T2', text: 'كم يساوي مجموع قياسات زوايا أي مثلث بالدرجات؟', answer: '180', conceptIds: ['T2'], errorPatterns: [], isProbe: true, probeConceptId: 'T2' },
+    { id: 'P-T3', text: 'مثلث مجموع زاويتين فيه ⟨100°⟩. ما قياس الزاوية الثالثة؟', answer: '80', conceptIds: ['T3'], errorPatterns: [], isProbe: true, probeConceptId: 'T3' },
+    { id: 'P-T4', text: 'مثلث إحدى زواياه ⟨90°⟩. ما نوعه حسب زواياه؟ (حاد الزوايا / قائم الزاوية / منفرج الزاوية)', choiceSet: 'triType', answer: 'قائم الزاوية', conceptIds: ['T4'], errorPatterns: [], isProbe: true, probeConceptId: 'T4' },
+  ],
+  remedial: {
+    T0: {
+      explanations: ['لنطرح خطوة خطوة: ١٨٠ − ١١٠ = ؟ نبدأ بالعشرات: ١٨ عشرة − ١١ عشرة = ٧ عشرات، أي ٧٠.', 'يمكنك التحقق بالجمع: إذا كان ١٨٠ − ١١٠ = ٧٠ فإن ٧٠ + ١١٠ يجب أن يساوي ١٨٠.'],
+      exercises: [{ kind: 'sub', a: 180, b: 120 }, { kind: 'sub', a: 180, b: 95 }, { kind: 'sub', a: 180, b: 135 }],
+      hints: ['ابدأ بطرح العشرات ثم الآحاد.', 'تحقّق بالجمع: الناتج + المطروح = ١٨٠؟'],
+    },
+    T1: {
+      explanations: ['قارن الزاوية بزاوية الورقة (القائمة = ٩٠°): إن كانت أصغر منها فهي حادة، وإن ساوتها فهي قائمة، وإن كانت أكبر منها (وأقل من ١٨٠°) فهي منفرجة.', 'الحادة أقل من ٩٠°، القائمة = ٩٠° تماماً، المنفرجة بين ٩٠° و ١٨٠°.'],
+      exercises: [{ kind: 'angleType', angle: 130 }, { kind: 'angleType', angle: 45 }, { kind: 'angleType', angle: 90 }],
+      hints: ['قارن القياس بالعدد ٩٠.', 'أكبر من ٩٠ = منفرجة، أقل من ٩٠ = حادة، يساوي ٩٠ = قائمة.'],
+    },
+    T2: {
+      explanations: ['جرّب ما فعلناه في الكتاب: قصّ زوايا المثلث الثلاث وضعها متجاورة على خط مستقيم. ستكوّن زاوية مستقيمة قياسها ١٨٠°. لذلك مجموع زوايا أي مثلث ١٨٠°، وليس ٣٦٠°.', 'أي مثلث، صغيراً كان أو كبيراً: مجموع زواياه الثلاث = ١٨٠°. إذا كان المجموع أكثر أو أقل، فلا يمكن رسم المثلث.'],
+      exercises: [{ kind: 'canTri', angles: [90, 60, 40] }, { kind: 'canTri', angles: [70, 60, 50] }, { kind: 'canTri', angles: [100, 50, 30] }],
+      hints: ['اجمع الزوايا الثلاث أولاً.', 'هل المجموع يساوي ١٨٠° تماماً؟'],
+    },
+    T3: {
+      explanations: ['الزوايا الثلاث معاً = ١٨٠°. نجمع الزاويتين المعلومتين، ثم نطرح المجموع من ١٨٠ لنجد الثالثة.', 'مثال بالخطوات: زاويتان ٧٠° و ٤٠°: المجموع ١١٠°، والثالثة = ١٨٠ − ١١٠.'],
+      exercises: [{ kind: 'missing', angles: [70, 40] }, { kind: 'missing', angles: [90, 25] }, { kind: 'missing', angles: [45, 65] }],
+      hints: ['اجمع الزاويتين المعلومتين.', 'اطرح المجموع من ١٨٠.'],
+    },
+    T4: {
+      explanations: ['ننظر إلى أكبر زاوية في المثلث: إذا كانت منفرجة فالمثلث منفرج الزاوية، وإذا كانت قائمة فهو قائم الزاوية، وإذا كانت كل الزوايا حادة فهو حاد الزوايا.', 'يكفي وجود زاوية واحدة منفرجة ليكون المثلث منفرج الزاوية.'],
+      exercises: [{ kind: 'triType', angles: [60, 70, 50] }, { kind: 'triType', angles: [90, 45, 45] }, { kind: 'triType', angles: [120, 30, 30] }],
+      hints: ['ما أكبر زاوية في المثلث؟', 'هل أكبر زاوية حادة أم قائمة أم منفرجة؟'],
+    },
+  },
+  timeline: [
+    { date: '2026-11-24', conceptId: 'T1', titleAr: 'الزوايا وأنواعها', summaryAr: 'وحدة قياس الزوايا هي الدرجة. الزاوية الحادة أقل من ٩٠°، والقائمة = ٩٠°، والمنفرجة أكبر من ٩٠°.' },
+    { date: '2026-11-25', conceptId: 'T2', titleAr: 'مجموع زوايا المثلث', summaryAr: 'عند قص زوايا المثلث وتجميعها على خط مستقيم تكوّن زاوية مستقيمة: مجموع زوايا المثلث = ١٨٠°.' },
+    { date: '2026-11-26', conceptId: 'T3', titleAr: 'إيجاد الزاوية المجهولة', summaryAr: 'الزاوية الثالثة = ١٨٠ − مجموع الزاويتين المعلومتين.' },
+  ],
+};
+// Triangle mastery (realistic mix: many confuse 180 with 360). s01 أحمد = empty demo; s02 ليان strong; s07 عمر weak in T2.
+const triScores = {
+  s02: { T0: 90, T1: 85, T2: 88, T3: 80 }, s03: { T0: 80, T1: 75, T2: 30, T3: 35 }, s04: { T0: 85, T1: 80, T2: 82, T3: 78, T4: 70 },
+  s05: { T0: 45, T1: 60, T2: 35 }, s06: { T0: 75, T1: 72, T2: 38, T3: 40 }, s07: { T0: 70, T1: 55, T2: 25, T3: 20 },
+  s08: { T0: 88, T1: 85, T2: 80, T3: 82, T4: 75 }, s09: { T0: 60, T1: 50, T2: 32 }, s10: { T0: 78, T1: 70, T2: 45, T3: 42 },
+  s11: { T0: 65, T1: 68, T2: 72, T3: 60 }, s12: { T0: 82, T1: 40, T2: 28, T3: 30 },
+};
+const triEv = {
+  T0: ['حسب ١٨٠ − ١٢٠ = ٦٠', 'كتب ١٨٠ − ١٢٥ = ٦٥'],
+  T1: ['صنّف ١٣٠° زاوية منفرجة', 'صنّف ١١٠° زاوية حادة'],
+  T2: ['كتب: مجموع زوايا المثلث ١٨٠°', 'كتب ٣٦٠ − ١١٠ = ٢٥٠ للزاوية الثالثة'],
+  T3: ['وجد الزاوية الثالثة: ١٨٠ − ١١٠ = ٧٠', 'أعطى مجموع الزاويتين ١١٠ بدلاً من الثالثة'],
+  T4: ['صنّف مثلثاً فيه ٩٠° قائم الزاوية', 'صنّف مثلثاً فيه ١١٠° حاد الزوايا'],
+};
+for (const [sid, m] of Object.entries(triScores)) {
+  mastery[sid] ??= {};
+  for (const [cid, score] of Object.entries(m)) mastery[sid][cid] = { score, status: statusOf(score), lastEvidence: triEv[cid][score >= 70 ? 0 : 1], updatedAt: day(4) };
+}
+const extraLessons = { 'L-TRI-1': tri };
+
+const db = { lesson, timeline, extraLessons, concepts, questions, probes, remedial, students, mastery, sessions };
 fs.writeFileSync(new URL('../data/seed.json', import.meta.url), JSON.stringify(db, null, 2));
 console.log('seed.json written:', students.length, 'students,', questions.length, 'questions');

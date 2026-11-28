@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { api, SourceBadge, useApi, type Concept } from '../lib';
+import { api, getLessonId, setLessonId, SourceBadge, useApi, type Concept } from '../lib';
 
 type Cov = 'covered' | 'partial' | 'not_covered';
 const COV: Record<Cov, { label: string; icon: string; color: string }> = {
@@ -19,11 +19,18 @@ const QUALITY: Record<string, { label: string; color: string }> = {
   partial: { label: 'قراءة جزئية', color: 'var(--st-dev)' },
   unreadable: { label: 'تعذّرت القراءة آلياً — يحتاج مراجعة المعلم', color: 'var(--st-weak)' },
 };
-// Book lessons the demo lesson's engine can teach today (grade 4 book, unit 4).
-const SUPPORTED = (bookId: string, unit: number | null, n: number) => bookId === 'math-g4-term1' && unit === 4 && n <= 3;
+// Book lessons the engine can teach today -> the app lesson they map to (grade 4 book: unit 4 fractions, unit 5 triangles).
+const SUPPORTED = (bookId: string, unit: number | null, n: number): string | null =>
+  bookId !== 'math-g4-term1' ? null : unit === 4 && n <= 3 ? 'L-FR-1' : unit === 5 && (n === 2 || n === 3) ? 'L-TRI-1' : null;
 
 /** Step 1: textbook library built from text-only extraction (no AI). */
 function Library({ onUse, fallbackTitle }: { onUse: () => void; fallbackTitle: string }) {
+  const use = (lessonId: string | null) => {
+    if (lessonId && lessonId !== getLessonId()) {
+      setLessonId(lessonId); // switch the whole app to that lesson, continue at step 2
+      location.href = '/teacher/prep?step=2';
+    } else onUse();
+  };
   const { data: books, error } = useApi<any[]>('/textbooks');
   const [open, setOpen] = React.useState<{ bookId: string; unit: number | null; number: number } | null>(null);
   const { data: preview } = useApi<any>(open ? `/textbooks/${open.bookId}/lessons/${open.unit}/${open.number}` : null, [open]);
@@ -71,7 +78,7 @@ function Library({ onUse, fallbackTitle }: { onUse: () => void; fallbackTitle: s
           <div className="flex flex-wrap items-center gap-2">
             <b>معاينة: {preview.lesson.titleAr}</b>
             {SUPPORTED(open.bookId, open.unit, open.number)
-              ? <button className="btn btn-primary !py-1 text-sm ms-auto" onClick={onUse}>استخدام هذا الدرس</button>
+              ? <button className="btn btn-primary !py-1 text-sm ms-auto" onClick={() => use(SUPPORTED(open.bookId, open.unit, open.number))}>استخدام هذا الدرس</button>
               : <span className="text-xs ms-auto" style={{ color: 'var(--st-dev)' }}>بنك الأسئلة لهذا الدرس غير متوفر بعد في النموذج الأولي.</span>}
           </div>
           <div className="max-h-72 overflow-y-auto space-y-2 text-sm">
@@ -99,7 +106,7 @@ function ConceptSource({ id }: { id: string }) {
 export default function LessonPrep() {
   const { data: lesson } = useApi<any>('/lesson');
   const { data: concepts } = useApi<Concept[]>('/concepts');
-  const [step, setStep] = React.useState(1);
+  const [step, setStep] = React.useState(() => (new URLSearchParams(location.search).get('step') === '2' ? 2 : 1));
   const [coverage, setCoverage] = React.useState<Record<string, Cov>>({});
   const [method, setMethod] = React.useState('profile');
   const [style, setStyle] = React.useState('');

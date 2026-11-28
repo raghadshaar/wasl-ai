@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import KnowledgeMap from '../components/KnowledgeMap';
-import { api, SourceBadge, STATUS, statusOf, useApi, type Concept, type Student } from '../lib';
+import { ACTIVITY_INFO, api, getLessonId, SourceBadge, STATUS, statusOf, useApi, type Concept, type Student } from '../lib';
 
 function LessonSetup() {
   const { data: lesson, reload } = useApi<any>('/lesson');
@@ -91,7 +91,7 @@ export default function TeacherHome() {
       <div className="card p-4 flex flex-wrap items-center gap-3">
         <span className="text-2xl" aria-hidden>🧩</span>
         <div className="flex-1 min-w-[220px]">
-          <b>الوسائل التفاعلية المنشورة: أشرطة الكسور (الكسور المتكافئة)</b>
+          <b>الوسيلة التفاعلية المنشورة: {ACTIVITY_INFO[getLessonId()]?.titleAr}</b>
           <div className="text-xs muted">قالب «نموذج بصري قابل للتحريك» بأسلوب الاستقصاء الموجّه: توقّع ← استكشف ← لاحِظ ← استنتج ← تحقّق بلا تلميحات.</div>
         </div>
         <Link to="/activity/preview" className="btn btn-secondary text-sm">معاينة كطالب</Link>

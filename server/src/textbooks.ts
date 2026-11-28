@@ -22,6 +22,20 @@ const CONCEPT_SOURCES: Record<string, { bookId: string; unit: number; lesson: nu
   F2: { bookId: 'math-g4-term1', unit: 4, lesson: 2 }, // مقارنة الكسور — توحيد المقامات (نجانس)
   F3: { bookId: 'math-g4-term1', unit: 4, lesson: 3 }, // جمع وطرح الكسور
   F4: { bookId: 'math-g4-term1', unit: 4, lesson: 3 },
+  T1: { bookId: 'math-g4-term1', unit: 5, lesson: 2 }, // الزوايا
+  T2: { bookId: 'math-g4-term1', unit: 5, lesson: 3 }, // زوايا المثلث
+  T3: { bookId: 'math-g4-term1', unit: 5, lesson: 3 },
+  T4: { bookId: 'math-g4-term1', unit: 5, lesson: 3 },
+};
+// Triangle pages have few "أتعلم" boxes: match concept-specific sentences instead.
+const CONCEPT_PATTERNS: Record<string, RegExp> = {
+  F2: /نوحد|متجانس/,
+  F3: /لجمع/,
+  F4: /لطرح|نجانس/,
+  T1: /وحدة قياس الزوايا|المنقلة/,
+  T2: /مجموع زوايا المثلث|زاوية مستقيمة/,
+  T3: /مجموع زوايا المثلث|دون استخدام المنقلة/,
+  T4: /حسب زواياه/,
 };
 // Rule-like lines: "أتعلم: ...", "أستنتج: ...", definitions ("يسمى", "يمكن").
 const RULE = /^(أتعل|أستنت|أسـتنت)|يسمى|يمكن الحصول|نجانس|نوحد|لجمع|لطرح/;
@@ -60,14 +74,16 @@ export function conceptRules(conceptId: string): { text: string; page: number | 
   const b = ref && loadBooks().find((x) => x.id === ref.bookId);
   const l = b?.lessons.find((x) => x.unit === ref.unit && x.number === ref.lesson);
   if (!b || !l) return [];
+  const isTriangle = conceptId.startsWith('T');
   return pagesOf(b, l)
-    .flatMap((p) => p.cleanLines.filter((x) => RULE.test(x) && x.length > 15 && !/^[\d٠-٩]/.test(x)).map((text) => ({ text, page: pageLabel(p) })))
+    .flatMap((p) => p.cleanLines
+      // Triangle pages: strip the exercise number and anything merged after "= ١٨٠" (next exercise).
+      .map((x) => (isTriangle ? x.replace(/^[\d٠-٩]+\s*/, '').replace(/(١٨٠|180)\s*°?\s+[\d٠-٩]+\S.*$/, '$1') : x))
+      .filter((x) => x.length > 15 && !/^[\d٠-٩]/.test(x) && (isTriangle || RULE.test(x)))
+      .map((text) => ({ text, page: pageLabel(p) })))
     .filter((r) => {
-      const t = r.text.replace(/[ً-ْـ]/g, '');
-      if (conceptId === 'F2') return /نوحد|متجانس/.test(t);
-      if (conceptId === 'F3') return /لجمع/.test(t);
-      if (conceptId === 'F4') return /لطرح|نجانس/.test(t);
-      return true;
+      const pat = CONCEPT_PATTERNS[conceptId];
+      return !pat || pat.test(r.text.replace(/[ً-ْـ]/g, ''));
     })
     .slice(0, 3);
 }

@@ -39,7 +39,9 @@ export default function ComparePage() {
   const { data: students } = useApi<Student[]>('/students');
   const [a, setA] = React.useState('s07');
   const [b, setB] = React.useState('s02');
-  const [question, setQuestion] = React.useState('كيف أحسب ١/٢ + ١/٤؟');
+  const { data: lesson } = useApi<any>('/lesson');
+  const [question, setQuestion] = React.useState('');
+  React.useEffect(() => { if (lesson?.compareQuestionAr && !question) setQuestion(lesson.compareQuestionAr); }, [lesson]);
   const [res, setRes] = React.useState<{ a: Answer | null; b: Answer | null }>({ a: null, b: null });
   const [loading, setLoading] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);

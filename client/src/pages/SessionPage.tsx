@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useParams } from 'react-router-dom';
 import KnowledgeMap from '../components/KnowledgeMap';
 import XRayCard from '../components/XRayCard';
-import { api, RichText, SourceBadge, useApi, type Concept, type Mastery, type Message, type XRay } from '../lib';
+import { ACTIVITY_INFO, api, getLessonId, RichText, SourceBadge, useApi, type Concept, type Mastery, type Message, type XRay } from '../lib';
 
 const STATE_LABEL: Record<string, string> = {
   DIAGNOSTIC: 'تشخيص', PROBE: 'تحقّق', REMEDIATE: 'علاج', REASSESS: 'إعادة تقييم', BACK_TO_LESSON: 'عودة للدرس', END: 'انتهت الأسئلة',
@@ -20,6 +20,8 @@ export default function SessionPage() {
   const { id } = useParams();
   const { data: concepts } = useApi<Concept[]>('/concepts');
   const { data: students } = useApi<any[]>('/students');
+  const { data: lesson } = useApi<any>('/lesson');
+  const activity = ACTIVITY_INFO[getLessonId()];
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [messages, setMessages] = React.useState<Message[]>([]);
   const [mastery, setMastery] = React.useState<Mastery>({});
@@ -79,7 +81,7 @@ export default function SessionPage() {
         <div className="flex items-center gap-2 p-3" style={{ borderBottom: '1px solid var(--border)' }}>
           <div>
             <div className="font-bold">جلسة {name ?? ''} مع «وَصْل»</div>
-            <div className="text-xs muted">جمع الكسور وطرحها</div>
+            <div className="text-xs muted">{lesson?.title ?? ''}</div>
           </div>
           {state && <span className="ms-auto badge" style={{ color: 'var(--primary)', borderColor: 'var(--primary)' }}>المرحلة: {STATE_LABEL[state] ?? state}</span>}
           <button className="btn btn-ghost !py-1 text-sm" onClick={end} disabled={busy || !sessionId || !!summary}>إنهاء الجلسة</button>
@@ -129,7 +131,7 @@ export default function SessionPage() {
         </Link>
         <Link to={`/student/${id}/activity`} className="card p-4 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
           <span className="text-2xl" aria-hidden>🧩</span>
-          <span><b>وسيلة تفاعلية: أشرطة الكسور</b><br /><span className="text-xs muted">جرّب الكسور المتكافئة بيدك (نشرها معلمك)</span></span>
+          <span><b>وسيلة تفاعلية: {activity?.titleAr}</b><br /><span className="text-xs muted">{activity?.descAr} (نشرها معلمك)</span></span>
         </Link>
         <label className="flex items-center gap-2 text-sm muted">
           <input type="checkbox" checked={teacherView} onChange={(e) => setTeacherView(e.target.checked)} />

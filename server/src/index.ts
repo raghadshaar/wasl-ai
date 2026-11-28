@@ -1,12 +1,12 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { readDb, resetDb, writeDb, type Db, type Session } from './data.js';
+import { lessonList, readDb, resetDb, scope, writeDb, type Db, type LessonPack, type Session } from './data.js';
 import { geminiModel, isGeminiConfigured, pingGemini } from './ai/gemini.js';
 import { aiRecommend, aiSummarize, runtime } from './ai/agents.js';
 import { handleMessage, startSession } from './engine/session.js';
 import { applyMastery } from './engine/mastery.js';
-import { registerFeatures } from './features.js';
+import { lessonOf, registerFeatures } from './features.js';
 import { registerTextbooks } from './textbooks.js';
 
 const app = express();
@@ -29,7 +29,7 @@ const studentView = (db: Db, id: string) => {
 
 app.get('/api/health', (_req, res) => {
   const db = readDb();
-  res.json({ ok: true, lesson: db.lesson.title, concepts: db.concepts.length, students: db.students.length });
+  res.json({ ok: true, lessons: lessonList(db).map((l) => l.title), students: db.students.length });
 });
 
 app.get('/api/health/ai', async (_req, res) => {
@@ -46,18 +46,20 @@ app.post('/api/ai/toggle', (req, res) => {
   res.json({ enabled: runtime.aiEnabled });
 });
 
-app.get('/api/lesson', (_req, res) => res.json(readDb().lesson));
+app.get('/api/lessons', (_req, res) => res.json(lessonList(readDb())));
+app.get('/api/lesson', (req, res) => res.json(lessonOf(readDb(), req).lesson));
 app.put('/api/lesson', (req, res) => {
   const db = readDb();
+  const lesson = lessonOf(db, req).lesson;
   const { objectives, teacherStyle, title } = req.body ?? {};
-  if (Array.isArray(objectives)) db.lesson.objectives = objectives.map(String).slice(0, 10);
-  if (typeof teacherStyle === 'string') db.lesson.teacherStyle = teacherStyle.slice(0, 1000);
-  if (typeof title === 'string' && title.trim()) db.lesson.title = title.slice(0, 100);
+  if (Array.isArray(objectives)) lesson.objectives = objectives.map(String).slice(0, 10);
+  if (typeof teacherStyle === 'string') lesson.teacherStyle = teacherStyle.slice(0, 1000);
+  if (typeof title === 'string' && title.trim()) lesson.title = title.slice(0, 100);
   writeDb(db);
-  res.json(db.lesson);
+  res.json(lesson);
 });
 
-app.get('/api/concepts', (_req, res) => res.json(readDb().concepts));
+app.get('/api/concepts', (req, res) => res.json(lessonOf(readDb(), req).concepts));
 
 app.get('/api/students', (_req, res) => {
   const db = readDb();
@@ -88,9 +90,10 @@ app.post('/api/sessions', (req, res) => {
   const db = readDb();
   const studentId = String(req.body?.studentId ?? '');
   if (!db.students.some((s) => s.id === studentId)) return res.status(400).json({ error: 'unknown student' });
-  // Resume an open session after reload instead of starting over.
-  const open = db.sessions.find((s) => s.studentId === studentId && !s.endedAt && s.ctx);
-  const s = open ?? startSession(db, studentId);
+  const L = lessonOf(db, req);
+  // Resume an open session of the same lesson after reload instead of starting over.
+  const open = db.sessions.find((s) => s.studentId === studentId && !s.endedAt && s.ctx && (s.lessonId ?? db.lesson.id) === L.lesson.id);
+  const s = open ?? startSession(db, studentId, L.lesson.id);
   writeDb(db);
   res.json({ ...sessionOut(db, s), resumed: !!open });
 });
@@ -119,12 +122,15 @@ app.post('/api/sessions/:id/end', async (req, res) => {
   const db = readDb();
   const s = db.sessions.find((x) => x.id === req.params.id);
   if (!s) return res.status(404).json({ error: 'not found' });
-  const cn = (id: string) => db.concepts.find((c) => c.id === id)?.nameAr ?? id;
+  const L = scope(db, s.lessonId);
+  const cn = (id: string) => L.concepts.find((c) => c.id === id)?.nameAr ?? id;
   const correct = s.attempts.filter((a) => a.isCorrect).length;
+  const lessonMastery = Object.entries(db.mastery[s.studentId] ?? {}).filter(([k]) => L.concepts.some((c) => c.id === k));
   const events = {
+    lesson: L.lesson.title,
     attempts: s.attempts.map(({ questionId, finalAnswer, isCorrect, evidenceAr }) => ({ questionId, finalAnswer, isCorrect, evidenceAr })),
     gaps: s.gaps.map((g) => ({ concept: cn(g.conceptId), evidence: g.evidenceAr, statusAfter: g.statusAfter })),
-    mastery: Object.fromEntries(Object.entries(db.mastery[s.studentId] ?? {}).map(([k, v]) => [cn(k), v.score])),
+    mastery: Object.fromEntries(lessonMastery.map(([k, v]) => [cn(k), v.score])),
   };
   const ai = await aiSummarize(events);
   const gapNames = [...new Set(s.gaps.map((g) => cn(g.conceptId)))];
@@ -132,14 +138,14 @@ app.post('/api/sessions/:id/end', async (req, res) => {
     ai?.summaryAr ??
     `أجاب الطالب ${correct} إجابة صحيحة من ${s.attempts.length} محاولة. ` +
       (gapNames.length ? `ظهرت فجوة محتملة في: ${gapNames.join('، ')}، وتمت معالجتها بتمارين علاجية.` : 'لم تظهر فجوات واضحة.');
-  s.recommendationsAr = ai?.recommendationsAr ?? (gapNames.length ? `مراجعة «${gapNames[0]}» في الحصة القادمة باستخدام أشرطة الكسور.` : 'تقديم مسائل كلامية لتعميق الفهم.');
+  s.recommendationsAr = ai?.recommendationsAr ?? (gapNames.length ? `مراجعة «${gapNames[0]}» في الحصة القادمة بأسلوب المعلم المعتمد.` : 'تقديم مسائل تطبيقية لتعميق الفهم.');
   s.source = ai ? 'gemini' : 'local-rules';
   s.endedAt = new Date().toISOString();
   s.state = 'END';
   const fixed = s.gaps.filter((g) => g.statusAfter === 'green').map((g) => cn(g.conceptId));
   const toReview = s.gaps.filter((g) => g.statusAfter !== 'green').map((g) => cn(g.conceptId));
   const student = {
-    learned: fixed.length ? `أتقنت اليوم: ${[...new Set(fixed)].join('، ')}` : 'تدرّبت على جمع الكسور وطرحها',
+    learned: fixed.length ? `أتقنت اليوم: ${[...new Set(fixed)].join('، ')}` : `تدرّبت على درس «${L.lesson.title}»`,
     practiced: `حللت ${correct} سؤالاً بشكل صحيح من ${s.attempts.length}`,
     toReview: toReview.length ? `راجع: ${[...new Set(toReview)].join('، ')}` : 'لا شيء الآن — عمل رائع!',
     nextStep: 'في الجلسة القادمة سنكمل من حيث توقفنا. معلمك سيطّلع على تقدّمك.',
@@ -159,8 +165,8 @@ app.post('/api/sessions/:id/review', (req, res) => {
   res.json({ ok: true, teacherStatus: status });
 });
 
-function classStats(db: Db) {
-  return db.concepts.map((c) => {
+function classStats(db: Db, L: LessonPack) {
+  return L.concepts.map((c) => {
     let weak = 0, developing = 0, mastered = 0, untested = 0;
     for (const st of db.students) {
       const m = db.mastery[st.id]?.[c.id];
@@ -180,39 +186,45 @@ function classStats(db: Db) {
   });
 }
 
-app.get('/api/class/map', (_req, res) => res.json(classStats(readDb())));
+app.get('/api/class/map', (req, res) => {
+  const db = readDb();
+  res.json(classStats(db, lessonOf(db, req)));
+});
 
 let recCache: { key: string; ai: string[] } | null = null; // saves Gemini quota: recompute only when numbers change
-app.get('/api/class/recommendations', async (_req, res) => {
+app.get('/api/class/recommendations', async (req, res) => {
   const db = readDb();
-  const stats = classStats(db);
+  const L = lessonOf(db, req);
+  const stats = classStats(db, L);
   const key = JSON.stringify(stats);
-  const ai = recCache?.key === key ? recCache.ai : await aiRecommend({ classSize: db.students.length, concepts: stats.map(({ nameAr, weak, developing, mastered, untested }) => ({ nameAr, weak, developing, mastered, untested })), teacherStyle: db.lesson.teacherStyle });
+  const ai = recCache?.key === key ? recCache.ai : await aiRecommend({ classSize: db.students.length, concepts: stats.map(({ nameAr, weak, developing, mastered, untested }) => ({ nameAr, weak, developing, mastered, untested })), teacherStyle: L.lesson.teacherStyle, lesson: L.lesson.title });
   if (ai && recCache?.key !== key) recCache = { key, ai };
   const fallback = [...stats]
     .sort((a, b) => b.weak - a.weak)
     .filter((s) => s.weak > 0)
     .slice(0, 2)
-    .map((s) => `${s.weak} طلاب يحتاجون دعماً في «${s.nameAr}». يُنصح بمراجعته في الحصة القادمة باستخدام أشرطة الكسور.`);
+    .map((s) => `${s.weak} طلاب يحتاجون دعماً في «${s.nameAr}». يُنصح بمراجعته في الحصة القادمة.`);
   res.json({ recommendations: ai ?? (fallback.length ? fallback : ['لا توجد فجوات بارزة في الصف حالياً.']), source: ai ? 'gemini' : 'local-rules' });
 });
 
 // Interactive activity result -> skill-linked attempt -> deterministic mastery update.
-const ACTIVITIES: Record<string, { titleAr: string; skillId: string; checkpoint: { shadedOf: [number, number]; parts: number } }> = {
-  'fraction-bars-equivalent': { titleAr: 'أشرطة الكسور: الكسور المتكافئة', skillId: 'F1', checkpoint: { shadedOf: [2, 3], parts: 6 } },
+// The server verifies the FIRST checkpoint answer itself; the client verdict is never trusted.
+interface ActivityDef { titleAr: string; skillId: string; max: number; check: (n: number) => boolean; show: (n: number) => string; correctShow: string }
+const ACTIVITIES: Record<string, ActivityDef> = {
+  'fraction-bars-equivalent': { titleAr: 'أشرطة الكسور: الكسور المتكافئة', skillId: 'F1', max: 6, check: (n) => n * 3 === 2 * 6, show: (n) => `${n}/6`, correctShow: '4/6' },
+  // Checkpoint: a triangle with angles 55° and 75° -> third angle = 50°.
+  'triangle-angle-sum': { titleAr: 'مختبر زوايا المثلث: مجموع الزوايا ١٨٠°', skillId: 'T2', max: 360, check: (n) => n === 180 - 55 - 75, show: (n) => `${n}°`, correctShow: '50°' },
 };
 app.post('/api/activities/:id/result', (req, res) => {
   const act = ACTIVITIES[req.params.id];
-  const { studentId, hintsUsed, completed, firstShaded } = req.body ?? {};
+  const { studentId, hintsUsed, completed } = req.body ?? {};
   if (!act) return res.status(404).json({ error: 'unknown activity' });
   const db = readDb();
   if (!db.students.some((s) => s.id === studentId)) return res.status(400).json({ error: 'unknown student' });
-  const shaded = Number(firstShaded);
-  if (!Number.isInteger(shaded) || shaded < 0 || shaded > act.checkpoint.parts) return res.status(400).json({ error: 'bad answer' });
-  // Verify the checkpoint by arithmetic on the server, never trust the client's verdict.
-  const [n, d] = act.checkpoint.shadedOf;
-  const firstAttemptCorrect = shaded * d === n * act.checkpoint.parts;
-  const answer = `${shaded}/${act.checkpoint.parts}`;
+  const given = Number(req.body?.firstAnswer ?? req.body?.firstShaded);
+  if (!Number.isInteger(given) || given < 0 || given > act.max) return res.status(400).json({ error: 'bad answer' });
+  const firstAttemptCorrect = act.check(given);
+  const answer = act.show(given);
   const result = {
     id: `act-${Date.now()}`,
     studentId,
@@ -227,7 +239,7 @@ app.post('/api/activities/:id/result', (req, res) => {
   };
   (db.activities ??= []).push(result);
   applyMastery(db, studentId, act.skillId, firstAttemptCorrect ? 'correct' : 'likelyGap',
-    firstAttemptCorrect ? `الوسيلة التفاعلية: ظلّل ${answer} = ${n}/${d} من المحاولة الأولى دون تلميح` : `الوسيلة التفاعلية: ظلّل ${answer} بدلاً من ${(n * act.checkpoint.parts) / d}/${act.checkpoint.parts} في المحاولة الأولى`);
+    firstAttemptCorrect ? `الوسيلة التفاعلية: أجاب ${answer} من المحاولة الأولى دون تلميح` : `الوسيلة التفاعلية: أجاب ${answer} بدلاً من ${act.correctShow} في المحاولة الأولى`);
   writeDb(db);
   res.json({ ...result, mastery: db.mastery[studentId] });
 });

@@ -17,6 +17,8 @@ export interface Lesson {
   version?: number;
   publishedAt?: string;
   coverage?: Record<ConceptId, 'covered' | 'partial' | 'not_covered'>;
+  targetConceptId?: ConceptId;
+  compareQuestionAr?: string;
   teacherNotes?: { coveredAr: string; methodAr: string; difficultiesAr: string; reinforcementAr: string; source: AiSource } | null;
 }
 export interface TimelineEntry { date: string; conceptId: ConceptId; titleAr: string; summaryAr: string }
@@ -27,6 +29,8 @@ export interface Question {
   text: string;
   answer: string; // "3/4" or "12"
   acceptInts?: number[];
+  promptAr?: string; // full prompt (math in ⟨⟩); defaults to "احسب ⟨text⟩"
+  choiceSet?: ChoiceSet; // word answers (e.g. «منفرج الزاوية», «لا»)
   conceptIds: ConceptId[];
   errorPatterns: ErrorPattern[];
   isProbe: boolean;
@@ -35,7 +39,13 @@ export interface Question {
 export type Exercise =
   | { kind: 'op'; a: [number, number]; op: '+' | '-'; b: [number, number] }
   | { kind: 'equiv'; a: [number, number]; den: number }
-  | { kind: 'lcm'; dens: [number, number] };
+  | { kind: 'lcm'; dens: [number, number] }
+  | { kind: 'sub'; a: number; b: number }
+  | { kind: 'missing'; angles: [number, number] }
+  | { kind: 'angleType'; angle: number }
+  | { kind: 'triType'; angles: [number, number, number] }
+  | { kind: 'canTri'; angles: [number, number, number] };
+export type ChoiceSet = 'angleType' | 'triType' | 'yesNo';
 export interface RemedialEntry { explanations: string[]; exercises: Exercise[]; hints: string[] }
 
 export interface Student { id: string; name: string; className: string }
@@ -74,6 +84,7 @@ export interface SessionCtx {
 export interface Session {
   id: string;
   studentId: string;
+  lessonId?: string;
   startedAt: string;
   endedAt: string | null;
   state: string;
@@ -97,6 +108,26 @@ export interface Db {
   mastery: Record<string, StudentMastery>;
   sessions: Session[];
   activities?: ActivityResult[];
+  extraLessons?: Record<string, LessonPack>;
+}
+
+/** One lesson with its own concepts, question bank and timeline. The first lesson lives at the top level of Db. */
+export interface LessonPack {
+  lesson: Lesson;
+  concepts: Concept[];
+  questions: Question[];
+  probes: Question[];
+  remedial: Record<ConceptId, RemedialEntry>;
+  timeline: TimelineEntry[];
+}
+/** Resolve a lesson by id (unknown/empty id => the default lesson). Returned objects are live references into db. */
+export function scope(db: Db, lessonId?: string | null): LessonPack {
+  const extra = lessonId ? db.extraLessons?.[lessonId] : undefined;
+  if (extra) return extra;
+  return { lesson: db.lesson, concepts: db.concepts, questions: db.questions, probes: db.probes, remedial: db.remedial, timeline: db.timeline };
+}
+export function lessonList(db: Db) {
+  return [db.lesson, ...Object.values(db.extraLessons ?? {}).map((p) => p.lesson)].map((l) => ({ id: l.id, title: l.title, grade: l.grade }));
 }
 /** Result of an interactive activity (e.g. fraction bars). Preview runs never create one. */
 export interface ActivityResult {

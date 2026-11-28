@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { callGemini } from './gemini.js';
-import { validExercise } from '../engine/fractions.js';
+import { validExercise } from '../engine/answers.js';
 import type { Concept, Exercise } from '../data.js';
 
 const PROMPTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'prompts');
@@ -79,7 +79,9 @@ export async function aiTutor(input: {
         type: 'OBJECT',
         nullable: true,
         properties: {
-          kind: { type: 'STRING', enum: ['op', 'equiv', 'lcm'] },
+          kind: { type: 'STRING', enum: ['op', 'equiv', 'lcm', 'sub', 'missing', 'angleType', 'triType', 'canTri'] },
+          angles: frac,
+          angle: { type: 'INTEGER' },
           a: frac,
           b: frac,
           op: { type: 'STRING', enum: ['+', '-'] },
@@ -97,7 +99,8 @@ export async function aiTutor(input: {
   let exercise: Exercise | null = null;
   if (out.exercise && validExercise(out.exercise)) {
     const e = out.exercise;
-    exercise = e.kind === 'op' ? { kind: 'op', a: e.a, op: e.op, b: e.b } : e.kind === 'equiv' ? { kind: 'equiv', a: e.a, den: e.den } : { kind: 'lcm', dens: e.dens };
+    const pick: Record<string, string[]> = { op: ['a', 'op', 'b'], equiv: ['a', 'den'], lcm: ['dens'], sub: ['a', 'b'], missing: ['angles'], angleType: ['angle'], triType: ['angles'], canTri: ['angles'] };
+    exercise = Object.fromEntries([['kind', e.kind], ...pick[e.kind].map((k) => [k, e[k]])]) as Exercise; // keep only validated fields
   }
   if (input.mode !== 'hint' && !exercise) return { messageAr: lines, exercise: null }; // caller supplies a bank exercise
   return { messageAr: lines, exercise };

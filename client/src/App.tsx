@@ -8,11 +8,32 @@ import SessionPage from './pages/SessionPage';
 import AiDeclaration from './pages/AiDeclaration';
 import JudgeMode from './pages/JudgeMode';
 import FractionBarsActivity from './pages/FractionBarsActivity';
+import TriangleLabActivity from './pages/TriangleLabActivity';
 import ComparePage from './pages/ComparePage';
 import MondayBrief from './pages/MondayBrief';
 import CatchUp from './pages/CatchUp';
 import LessonPrep from './pages/LessonPrep';
-import { api } from './lib';
+import { api, getLessonId, setLessonId } from './lib';
+
+/** The interactive tool published for the selected lesson. */
+function Activity() {
+  return getLessonId() === 'L-TRI-1' ? <TriangleLabActivity /> : <FractionBarsActivity />;
+}
+
+/** Lesson switcher: every page and API call follows the selected lesson. */
+function LessonSwitch() {
+  const [lessons, setLessons] = React.useState<{ id: string; title: string }[]>([]);
+  React.useEffect(() => { api('/lessons').then(setLessons).catch(() => setLessons([])); }, []);
+  if (lessons.length < 2) return null;
+  return (
+    <label className="text-sm flex items-center gap-1">📚
+      <select value={getLessonId()} aria-label="الدرس" className="rounded-lg p-1 font-semibold" style={{ background: 'var(--surface-2)', color: 'var(--text)', border: '1px solid var(--border)' }}
+        onChange={(e) => { setLessonId(e.target.value); location.reload(); }}>
+        {lessons.map((l) => <option key={l.id} value={l.id}>{l.title}</option>)}
+      </select>
+    </label>
+  );
+}
 
 function useTheme() {
   const [theme, setTheme] = React.useState<'light' | 'dark'>(() => {
@@ -62,6 +83,7 @@ export default function App() {
             <NavLink to="/judge" className={link}>🎬 وضع التحكيم</NavLink>
           </nav>
           <div className="ms-auto flex items-center gap-2">
+            <LessonSwitch />
             <AiToggle />
             <button className="btn btn-ghost !py-1 !px-2 text-sm" onClick={toggle} aria-label="تبديل الوضع الليلي">{theme === 'dark' ? '☀️' : '🌙'}</button>
             <button className="btn btn-ghost !py-1 !px-2 text-sm" title="إعادة بيانات العرض إلى البداية"
@@ -78,8 +100,8 @@ export default function App() {
           <Route path="/student/:id/session" element={<SessionPage />} />
           <Route path="/ai" element={<AiDeclaration />} />
           <Route path="/judge" element={<JudgeMode />} />
-          <Route path="/student/:id/activity" element={<FractionBarsActivity />} />
-          <Route path="/activity/preview" element={<FractionBarsActivity />} />
+          <Route path="/student/:id/activity" element={<Activity />} />
+          <Route path="/activity/preview" element={<Activity />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/teacher/brief" element={<MondayBrief />} />
           <Route path="/teacher/prep" element={<LessonPrep />} />

@@ -13,8 +13,24 @@ export interface XRay {
   errorDescriptionAr: string; steps: string[]; candidates: string[]; verdict: 'likely' | 'probe' | 'confirmed' | 'cleared'; source: Source;
 }
 
+// ---- Selected lesson (per-viewer convenience; every API call is scoped to it) ----
+const LESSON_KEY = 'wasl-lesson';
+export const DEFAULT_LESSON = 'L-FR-1';
+export function getLessonId(): string {
+  try { return localStorage.getItem(LESSON_KEY) || DEFAULT_LESSON; } catch { return DEFAULT_LESSON; }
+}
+export function setLessonId(id: string) {
+  try { localStorage.setItem(LESSON_KEY, id); } catch {}
+}
+/** Interactive tool published for each lesson. */
+export const ACTIVITY_INFO: Record<string, { titleAr: string; descAr: string }> = {
+  'L-FR-1': { titleAr: 'أشرطة الكسور (الكسور المتكافئة)', descAr: 'جرّب الكسور المتكافئة بيدك' },
+  'L-TRI-1': { titleAr: 'مختبر زوايا المثلث (مجموع الزوايا ١٨٠°)', descAr: 'غيّر زوايا المثلث واكتشف مجموعها' },
+};
+
 export async function api<T = any>(path: string, body?: unknown, method?: string): Promise<T> {
-  const res = await fetch(`/api${path}`, {
+  const url = `/api${path}${path.includes('?') ? '&' : '?'}lesson=${encodeURIComponent(getLessonId())}`;
+  const res = await fetch(url, {
     method: method ?? (body !== undefined ? 'POST' : 'GET'),
     headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,

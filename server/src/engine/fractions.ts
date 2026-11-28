@@ -1,5 +1,6 @@
 // Fraction parsing + verification by arithmetic (never string compare).
 import type { Exercise } from '../data.js';
+export type FracExercise = Extract<Exercise, { kind: 'op' | 'equiv' | 'lcm' }>;
 
 export type Frac = [number, number];
 
@@ -62,7 +63,7 @@ export function extractFinal(text: string): Frac | null {
   return null;
 }
 
-export function exerciseAnswer(ex: Exercise): Frac {
+export function exerciseAnswer(ex: FracExercise): Frac {
   if (ex.kind === 'lcm') return [lcm(ex.dens[0], ex.dens[1]), 1];
   if (ex.kind === 'equiv') return [ex.a[0], ex.a[1]]; // any equivalent fraction (or the numerator, see check)
   const d = lcm(ex.a[1], ex.b[1]);
@@ -70,13 +71,13 @@ export function exerciseAnswer(ex: Exercise): Frac {
   return simplify([n, d]);
 }
 
-export function exerciseText(ex: Exercise): string {
+export function exerciseText(ex: FracExercise): string {
   if (ex.kind === 'lcm') return `ما المضاعف المشترك الأصغر للعددين ${ex.dens[0]} و ${ex.dens[1]}؟`;
   if (ex.kind === 'equiv') return `أكمل الكسر المكافئ: ⟨${ex.a[0]}/${ex.a[1]} = ?/${ex.den}⟩`;
   return `احسب: ⟨${ex.a[0]}/${ex.a[1]} ${ex.op} ${ex.b[0]}/${ex.b[1]}⟩`;
 }
 
-export function checkExercise(ex: Exercise, val: Frac): boolean {
+export function checkExercise(ex: FracExercise, val: Frac): boolean {
   if (ex.kind === 'equiv') {
     const factor = ex.den / ex.a[1];
     if (val[1] === 1 && val[0] === ex.a[0] * factor) return true; // numerator only
@@ -86,7 +87,7 @@ export function checkExercise(ex: Exercise, val: Frac): boolean {
 }
 
 /** Validate an AI-proposed exercise: small positive integers, sensible shape, non-negative result. */
-export function validExercise(ex: any): ex is Exercise {
+export function validExercise(ex: any): ex is FracExercise {
   const ok = (n: any) => Number.isInteger(n) && n > 0 && n <= 20;
   if (!ex || typeof ex !== 'object') return false;
   if (ex.kind === 'lcm') return Array.isArray(ex.dens) && ex.dens.length === 2 && ex.dens.every(ok);
