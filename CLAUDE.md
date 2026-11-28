@@ -1,5 +1,9 @@
 # Wasl AI (وَصْل) — Hackathon MVP
 
+> **Update 2026-11-28:** the team adopted Master Build Prompt v3 as a HYBRID: the Express + JSON stack below stays;
+> v3's features/design/content (fractions + triangles from the team's textbook PDFs) take precedence where they differ.
+> One session now owns the whole repo. Read `PROJECT_MEMORY.md` first for current decisions and status.
+
 ## 1. Context
 Wasl AI is a smart "support teacher" platform for Palestinian public schools. Because of the financial crisis, regular teachers now attend only 3 days/week, causing learning loss. Wasl is an AI support tutor that works UNDER the supervision of the main teacher. It:
 - keeps the student's learning context (Shared Learning Memory),
