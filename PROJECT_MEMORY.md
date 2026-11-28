@@ -27,14 +27,19 @@ Spec = Master Build Prompt v3 (pasted 2026-11-28), applied as a HYBRID on top of
 - `GET /api/health` → `{ ok, lesson, concepts, students }`
 - `GET /api/health/ai` → `{ ok, source: "gemini"|"local-rules", model, latencyMs, status, error? }` (live probe call)
 
-## Feature status
-- Phase 0 (repo + Gemini connection): DONE.
-- Everything else: NOT STARTED.
+## Feature status (2026-11-28, 1.5h sprint)
+DONE (works end to end on shared db.json):
+- Fractions seed (F1 equivalent, F2 LCM, F3 add, F4 subtract), 5 diagnostic Qs + probes + remedial bank, 12 fictional students (s01 أحمد = empty demo student, s02 ليان = strong prerequisites). Regenerate: `npm run seed --prefix server`.
+- Layer 1 engine: GREETING→DIAGNOSTIC→PROBE→REMEDIATE→REASSESS→BACK_TO_LESSON→END, Arabic-digit/fraction parsing, arithmetic verification, deterministic mastery (`engine/mastery.ts` only), free questions, distress reply, session resume.
+- Layer 2 Gemini: diagnose, tutor (exercise numbers validated + answers computed server-side), freeQuestion, summarize, class recommendations; per-turn AI budget 14 s; every output carries a source badge.
+- UI: Olive Night tokens + dark mode, landing, student picker, session screen (chat + live knowledge map + teacher-only X-Ray toggle + end summary), teacher heatmap + class map + recommendations + teaching-style editor, student detail with confirm/reject, AI declaration page, Gemini on/off demo toggle, demo reset.
+NOT BUILT (cut for time): PDF extraction/3-step publish, triangles, interactive tools, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
+CONTENT IS HAND-WRITTEN (labeled in UI), not from the textbook PDFs.
 
-## Tests and results
-- 2026-11-28 `npm run ai:test`: OK, structured JSON reply, 3.5–8.8 s on gemini-4-hydrogen. 49 generateContent models listed.
-- `GET /api/health/ai` → `{"ok":true,"source":"gemini","model":"gemini-4-hydrogen","latencyMs":8824,"status":200}`.
-- `tsc --noEmit` (server): passes.
+## Tests and results (2026-11-28)
+- `npm run test:engine --prefix server`: PASS (parsing + full Student A flow, AI off).
+- `npm run ai:agents --prefix server`: diagnose OK once (4.2 s, step 0, F1, conf 0.9); later runs hit 503 (model overloaded) and 429 (free-tier quota exhausted) — fallbacks returned local rules correctly.
+- Browser: session flow, X-Ray card, teacher heatmap, confirm gap verified in the built-in browser.
 
 ## Env vars (`server/.env`, never committed; template `server/.env.example`)
 `GEMINI_API_KEY`, `GEMINI_MODEL`, `PORT` (3001).
@@ -44,11 +49,13 @@ Spec = Master Build Prompt v3 (pasted 2026-11-28), applied as a HYBRID on top of
 4. `npm run ai:test` (lists models available to the key and checks the call). 5. `npm run dev`.
 
 ## Known issues
+- Free-tier quota was exhausted during testing (429). For the demo: wait for reset or use another key; app still works on local rules.
+- Fixed: Chrome returns a Promise from scrollIntoView → never return it from useEffect.
 - Gemini latency is close to the 10 s timeout (up to 8.8 s seen). Every caller MUST fall back to local rules on `null`.
 - CLAUDE.md still describes linear equations; content switches when the PDFs arrive.
 
 ## Next steps
 Phase 1: confirm hours left + textbook filenames/grades, then design system (tokens, dark mode, RTL shell, illustrations, motion).
 
-## Demo script
-TBD (Phase 10).
+## Demo script (5 min)
+1. Landing → slogan. 2. Student → أحمد → answer Q1 with steps `1/2 = 1/4` / `1/4 + 1/4 = 2/4` → probe → answer `1` → F1 turns red; tick "عرض لوحة المعلم" to show the X-Ray (wrong step highlighted). 3. Answer exercises (hint on wrong) → F1 green → back to the original Q → `3/4`. 4. إنهاء الجلسة → student summary → "ماذا يرى المعلم؟". 5. Teacher heatmap + recommendations → confirm gap. 6. Toggle Gemini off in header → badges show «قواعد محلية», flow still works. 7. AI declaration page, dark mode toggle. Reset with «↺ إعادة العرض».

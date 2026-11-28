@@ -6,7 +6,10 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "start": "tsx src/index.ts",
-    "ai:test": "tsx scripts/ai-test.ts"
+    "ai:test": "tsx scripts/ai-test.ts",
+    "test:engine": "tsx scripts/engine-test.ts",
+    "seed": "node scripts/make-seed.mjs",
+    "ai:agents": "tsx scripts/ai-agents-test.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",

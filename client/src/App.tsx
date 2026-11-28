@@ -1,26 +1,78 @@
-import { Link, Route, Routes } from 'react-router-dom';
+import React from 'react';
+import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
 import Landing from './pages/Landing';
 import TeacherHome from './pages/TeacherHome';
+import TeacherStudent from './pages/TeacherStudent';
 import StudentHome from './pages/StudentHome';
+import SessionPage from './pages/SessionPage';
+import AiDeclaration from './pages/AiDeclaration';
+import { api } from './lib';
+
+function useTheme() {
+  const [theme, setTheme] = React.useState<'light' | 'dark'>(() => {
+    try {
+      const saved = localStorage.getItem('wasl-theme');
+      if (saved === 'light' || saved === 'dark') return saved;
+    } catch {}
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+  React.useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('wasl-theme', theme); } catch {}
+  }, [theme]);
+  return [theme, () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))] as const;
+}
+
+/** AI status chip + demo toggle that turns Gemini off to prove the local-rules safety net. */
+function AiToggle() {
+  const [st, setSt] = React.useState<{ enabled: boolean; configured: boolean } | null>(null);
+  React.useEffect(() => { api('/ai/status').then(setSt).catch(() => setSt(null)); }, []);
+  if (!st) return null;
+  const live = st.enabled && st.configured;
+  return (
+    <button className={`badge ${live ? 'badge-gemini' : 'badge-local'} cursor-pointer`} style={{ padding: '.2rem .7rem' }}
+      title="تبديل الذكاء الاصطناعي (للعرض): عند الإيقاف يعمل النظام بالقواعد المحلية"
+      onClick={async () => setSt({ ...st, ...(await api('/ai/toggle', { enabled: !st.enabled })) })}>
+      {live ? '✦ Gemini: يعمل' : '⚙ قواعد محلية فقط'}
+    </button>
+  );
+}
 
 export default function App() {
+  const [theme, toggle] = useTheme();
+  const nav = useNavigate();
+  const link = ({ isActive }: { isActive: boolean }) => `px-3 py-1 rounded-lg text-sm font-semibold ${isActive ? 'btn-primary' : ''}`;
   return (
     <div dir="rtl" className="min-h-screen flex flex-col">
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="text-xl font-extrabold text-teal-700">
-            وَصْل <span className="text-slate-400 font-semibold text-base">Wasl AI</span>
+      <header style={{ background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>
+        <div className="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-3">
+          <Link to="/" className="text-2xl font-extrabold" style={{ color: 'var(--primary)' }}>
+            وَصْل <span className="text-sm font-semibold muted">Wasl AI</span>
           </Link>
-          <span className="text-sm text-slate-500 hidden sm:block">المعلم المساند الذكي</span>
+          <nav className="flex gap-1">
+            <NavLink to="/teacher" className={link}>المعلم</NavLink>
+            <NavLink to="/student" className={link}>الطالب</NavLink>
+            <NavLink to="/ai" className={link}>تصريح الذكاء الاصطناعي</NavLink>
+          </nav>
+          <div className="ms-auto flex items-center gap-2">
+            <AiToggle />
+            <button className="btn btn-ghost !py-1 !px-2 text-sm" onClick={toggle} aria-label="تبديل الوضع الليلي">{theme === 'dark' ? '☀️' : '🌙'}</button>
+            <button className="btn btn-ghost !py-1 !px-2 text-sm" title="إعادة بيانات العرض إلى البداية"
+              onClick={async () => { if (confirm('إعادة ضبط بيانات العرض؟')) { await api('/demo/reset', {}); nav('/'); location.reload(); } }}>↺ إعادة العرض</button>
+          </div>
         </div>
       </header>
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/teacher" element={<TeacherHome />} />
+          <Route path="/teacher/student/:id" element={<TeacherStudent />} />
           <Route path="/student" element={<StudentHome />} />
+          <Route path="/student/:id/session" element={<SessionPage />} />
+          <Route path="/ai" element={<AiDeclaration />} />
         </Routes>
       </main>
+      <footer className="text-center text-xs muted py-3">«قد ينقطع الدوام، لكن لا ينبغي أن ينقطع التعلّم» — جميع الطلاب في هذا العرض شخصيات خيالية</footer>
     </div>
   );
 }

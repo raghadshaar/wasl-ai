@@ -62,6 +62,8 @@ export async function callGemini<T = unknown>(
       responseMimeType: 'application/json',
       responseSchema,
       temperature: opts.temperature ?? 0.3,
+      // Lower thinking = lower latency. Set GEMINI_THINKING_LEVEL=off for models that reject thinkingConfig.
+      ...(process.env.GEMINI_THINKING_LEVEL !== 'off' ? { thinkingConfig: { thinkingLevel: process.env.GEMINI_THINKING_LEVEL || 'low' } } : {}),
     },
   };
 
