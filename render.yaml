@@ -1,0 +1,18 @@
+# Render Blueprint: one Node web service (Express serves the API + the built React client).
+# In Render: New -> Blueprint -> pick this repo. Enter GEMINI_API_KEY when asked (never commit it).
+services:
+  - type: web
+    name: wasl-ai
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false            # you type it in the Render dashboard
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: NODE_VERSION
+        value: "22"

@@ -1,4 +1,7 @@
 import 'dotenv/config';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import { lessonList, readDb, resetDb, scope, writeDb, type Db, type LessonPack, type Session } from './data.js';
@@ -254,6 +257,15 @@ app.post('/api/demo/reset', (_req, res) => {
 registerFeatures(app);
 registerTextbooks(app);
 registerActivityBuilder(app);
+
+// ---- Production: serve the built client (client/dist) from the same origin, with SPA fallback ----
+const CLIENT_DIST = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'dist');
+if (fs.existsSync(path.join(CLIENT_DIST, 'index.html'))) {
+  app.use(express.static(CLIENT_DIST, { index: false, maxAge: '1h' }));
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'not found' })); // unknown API routes stay JSON
+  app.get('*', (_req, res) => res.sendFile(path.join(CLIENT_DIST, 'index.html')));
+  console.log('Serving built client from', CLIENT_DIST);
+}
 
 const PORT = Number(process.env.PORT) || 3001;
 app.listen(PORT, () => console.log(`Wasl server listening on http://localhost:${PORT}`));

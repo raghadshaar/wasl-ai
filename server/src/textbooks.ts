@@ -11,6 +11,12 @@ interface Page { pdfPage: number; printedPage: number | null; quality: 'clean' |
 interface Lesson { unit: number | null; number: number; titleAr: string; startPdfPage: number; startPrintedPage: number | null; pdfPages: number[] }
 interface Book { id: string; titleAr: string; grade: number | null; method: string; sourceNote: string; stats: any; units: any[]; lessons: Lesson[]; pages: Page[] }
 
+/** Committed fallback: short rule excerpts only (data/textbook-excerpts.json), used when the full book is not extracted locally. */
+const EXCERPTS_PATH = path.resolve(DIR, '..', 'textbook-excerpts.json');
+function loadExcerpts(): any | null {
+  try { return JSON.parse(fs.readFileSync(EXCERPTS_PATH, 'utf-8')); } catch { return null; }
+}
+
 function loadBooks(): Book[] {
   if (!fs.existsSync(DIR)) return [];
   return fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf-8')));
@@ -63,7 +69,11 @@ export function registerTextbooks(app: Express) {
     const ref = CONCEPT_SOURCES[req.params.id];
     const b = ref && loadBooks().find((x) => x.id === ref.bookId);
     const l = b?.lessons.find((x) => x.unit === ref.unit && x.number === ref.lesson);
-    if (!b || !l) return res.json({ available: false, messageAr: 'لم يُستخرج الكتاب المدرسي على هذا الجهاز بعد.' });
+    if (!b || !l) {
+      const ex = loadExcerpts()?.concepts?.[req.params.id];
+      if (ex?.rules?.length) return res.json({ available: true, bookTitleAr: ex.bookTitleAr, lessonTitleAr: ex.lessonTitleAr, pages: ex.pages, rules: ex.rules, excerptOnly: true });
+      return res.json({ available: false, messageAr: 'لم يُستخرج الكتاب المدرسي على هذا الجهاز بعد.' });
+    }
     res.json({ available: true, bookTitleAr: b.titleAr, lessonTitleAr: l.titleAr, pages: [pageLabel(pagesOf(b, l)[0]), pageLabel(pagesOf(b, l).slice(-1)[0])], rules: conceptRules(req.params.id) });
   });
 }
@@ -73,7 +83,7 @@ export function conceptRules(conceptId: string): { text: string; page: number | 
   const ref = CONCEPT_SOURCES[conceptId];
   const b = ref && loadBooks().find((x) => x.id === ref.bookId);
   const l = b?.lessons.find((x) => x.unit === ref.unit && x.number === ref.lesson);
-  if (!b || !l) return [];
+  if (!b || !l) return loadExcerpts()?.concepts?.[conceptId]?.rules ?? [];
   const isTriangle = conceptId.startsWith('T');
   return pagesOf(b, l)
     .flatMap((p) => p.cleanLines
@@ -86,4 +96,14 @@ export function conceptRules(conceptId: string): { text: string; page: number | 
       return !pat || pat.test(r.text.replace(/[ً-ْـ]/g, ''));
     })
     .slice(0, 3);
+}
+
+/** Book + lesson title and page range for a concept (for the committed excerpt file). */
+export function conceptSourceMeta(conceptId: string) {
+  const ref = CONCEPT_SOURCES[conceptId];
+  const b = ref && loadBooks().find((x) => x.id === ref.bookId);
+  const l = b?.lessons.find((x) => x.unit === ref.unit && x.number === ref.lesson);
+  if (!b || !l) return { bookTitleAr: null, lessonTitleAr: null, pages: null };
+  const ps = pagesOf(b, l);
+  return { bookTitleAr: b.titleAr, lessonTitleAr: l.titleAr, pages: [pageLabel(ps[0]), pageLabel(ps[ps.length - 1])] };
 }
