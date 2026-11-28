@@ -90,6 +90,20 @@ export interface Db {
   students: Student[];
   mastery: Record<string, StudentMastery>;
   sessions: Session[];
+  activities?: ActivityResult[];
+}
+/** Result of an interactive activity (e.g. fraction bars). Preview runs never create one. */
+export interface ActivityResult {
+  id: string;
+  studentId: string;
+  activityId: string;
+  titleAr: string;
+  skillId: ConceptId;
+  completed: boolean;
+  hintsUsed: number;
+  firstAttemptCorrect: boolean;
+  firstAttemptAnswer: string;
+  at: string;
 }
 
 // ---- File locations ----

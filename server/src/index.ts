@@ -5,6 +5,7 @@ import { readDb, resetDb, writeDb, type Db, type Session } from './data.js';
 import { geminiModel, isGeminiConfigured, pingGemini } from './ai/gemini.js';
 import { aiRecommend, aiSummarize, runtime } from './ai/agents.js';
 import { handleMessage, startSession } from './engine/session.js';
+import { applyMastery } from './engine/mastery.js';
 
 const app = express();
 app.use(cors());
@@ -69,7 +70,8 @@ app.get('/api/students/:id', (req, res) => {
     .filter((s) => s.studentId === st.id)
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
     .map(({ ctx, ...rest }) => rest);
-  res.json({ student: st, mastery: st.mastery, sessions });
+  const activities = (db.activities ?? []).filter((a) => a.studentId === st.id).reverse();
+  res.json({ student: st, mastery: st.mastery, sessions, activities });
 });
 
 const sessionOut = (db: Db, s: Session) => ({
@@ -191,6 +193,41 @@ app.get('/api/class/recommendations', async (_req, res) => {
     .slice(0, 2)
     .map((s) => `${s.weak} طلاب يحتاجون دعماً في «${s.nameAr}». يُنصح بمراجعته في الحصة القادمة باستخدام أشرطة الكسور.`);
   res.json({ recommendations: ai ?? (fallback.length ? fallback : ['لا توجد فجوات بارزة في الصف حالياً.']), source: ai ? 'gemini' : 'local-rules' });
+});
+
+// Interactive activity result -> skill-linked attempt -> deterministic mastery update.
+const ACTIVITIES: Record<string, { titleAr: string; skillId: string; checkpoint: { shadedOf: [number, number]; parts: number } }> = {
+  'fraction-bars-equivalent': { titleAr: 'أشرطة الكسور: الكسور المتكافئة', skillId: 'F1', checkpoint: { shadedOf: [2, 3], parts: 6 } },
+};
+app.post('/api/activities/:id/result', (req, res) => {
+  const act = ACTIVITIES[req.params.id];
+  const { studentId, hintsUsed, completed, firstShaded } = req.body ?? {};
+  if (!act) return res.status(404).json({ error: 'unknown activity' });
+  const db = readDb();
+  if (!db.students.some((s) => s.id === studentId)) return res.status(400).json({ error: 'unknown student' });
+  const shaded = Number(firstShaded);
+  if (!Number.isInteger(shaded) || shaded < 0 || shaded > act.checkpoint.parts) return res.status(400).json({ error: 'bad answer' });
+  // Verify the checkpoint by arithmetic on the server, never trust the client's verdict.
+  const [n, d] = act.checkpoint.shadedOf;
+  const firstAttemptCorrect = shaded * d === n * act.checkpoint.parts;
+  const answer = `${shaded}/${act.checkpoint.parts}`;
+  const result = {
+    id: `act-${Date.now()}`,
+    studentId,
+    activityId: req.params.id,
+    titleAr: act.titleAr,
+    skillId: act.skillId,
+    completed: !!completed,
+    hintsUsed: Math.max(0, Math.min(10, Number(hintsUsed) || 0)),
+    firstAttemptCorrect,
+    firstAttemptAnswer: answer,
+    at: new Date().toISOString(),
+  };
+  (db.activities ??= []).push(result);
+  applyMastery(db, studentId, act.skillId, firstAttemptCorrect ? 'correct' : 'likelyGap',
+    firstAttemptCorrect ? `الوسيلة التفاعلية: ظلّل ${answer} = ${n}/${d} من المحاولة الأولى دون تلميح` : `الوسيلة التفاعلية: ظلّل ${answer} بدلاً من ${(n * act.checkpoint.parts) / d}/${act.checkpoint.parts} في المحاولة الأولى`);
+  writeDb(db);
+  res.json({ ...result, mastery: db.mastery[studentId] });
 });
 
 app.post('/api/demo/reset', (_req, res) => {

@@ -35,7 +35,8 @@ DONE (works end to end on shared db.json):
 - UI: Olive Night tokens + dark mode, landing, student picker, session screen (chat + live knowledge map + teacher-only X-Ray toggle + end summary), teacher heatmap + class map + recommendations + teaching-style editor, student detail with confirm/reject, AI declaration page, Gemini on/off demo toggle, demo reset.
 - Judge Mode page (/judge): 7 timed steps, one click each (reset, open session, Gemini off/on, declaration).
 - Live Gemini verified in browser: X-Ray shows Gemini badge, 90% confidence, wrong step 0 highlighted; tutor explanation follows teacher style.
-NOT BUILT (cut for time): PDF extraction/3-step publish, triangles, interactive tools, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
+- Phase 8 (partial): Fraction bars interactive tool — /student/:id/activity and teacher preview /activity/preview (writes nothing). Guided inquiry predict→explore→observe→conclude→no-hint checkpoint (2/3 on 6 parts = 4/6). Spec v3 hint text; stripes+✓ (not color alone); keyboard buttons. POST /api/activities/fraction-bars-equivalent/result {studentId, hintsUsed, completed, firstShaded} — server verifies the first attempt, applies mastery F1 (correct / likelyGap), stores db.activities; teacher student detail lists activity, hints, first-attempt result. Predefined component (not AI-generated); Gemini template generation NOT built. Browser-verified 2026-11-28.
+NOT BUILT (cut for time): PDF extraction/3-step publish, triangles, AI-generated activity drafts, Monday Brief, catch-up flow, Supabase/Vercel, offline, Student A vs B split view.
 CONTENT IS HAND-WRITTEN (labeled in UI), not from the textbook PDFs.
 
 ## Tests and results (2026-11-28)
@@ -60,4 +61,4 @@ CONTENT IS HAND-WRITTEN (labeled in UI), not from the textbook PDFs.
 Phase 1: confirm hours left + textbook filenames/grades, then design system (tokens, dark mode, RTL shell, illustrations, motion).
 
 ## Demo script (5 min)
-1. Landing → slogan. 2. Student → أحمد → answer Q1 with steps `1/2 = 1/4` / `1/4 + 1/4 = 2/4` → probe → answer `1` → F1 turns red; tick "عرض لوحة المعلم" to show the X-Ray (wrong step highlighted). 3. Answer exercises (hint on wrong) → F1 green → back to the original Q → `3/4`. 4. إنهاء الجلسة → student summary → "ماذا يرى المعلم؟". 5. Teacher heatmap + recommendations → confirm gap. 6. Toggle Gemini off in header → badges show «قواعد محلية», flow still works. 7. AI declaration page, dark mode toggle. Reset with «↺ إعادة العرض».
+1. Landing → slogan. 2. Student → أحمد → answer Q1 with steps `1/2 = 1/4` / `1/4 + 1/4 = 2/4` → probe → answer `1` → F1 turns red; tick "عرض لوحة المعلم" to show the X-Ray (wrong step highlighted). 3. Answer exercises (hint on wrong) → F1 green → back to the original Q → `3/4`. 4. إنهاء الجلسة → student summary → "ماذا يرى المعلم؟". 5. Teacher heatmap + recommendations → confirm gap. 6. Toggle Gemini off in header → badges show «قواعد محلية», flow still works. 6b. Fraction bars (Judge Mode step 3:45): shade 1/4 → hint → 2/4 → 1/2 = 2/4 → checkpoint 4/6. 7. AI declaration page, dark mode toggle. Reset with «↺ إعادة العرض».

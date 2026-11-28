@@ -7,6 +7,7 @@ import StudentHome from './pages/StudentHome';
 import SessionPage from './pages/SessionPage';
 import AiDeclaration from './pages/AiDeclaration';
 import JudgeMode from './pages/JudgeMode';
+import FractionBarsActivity from './pages/FractionBarsActivity';
 import { api } from './lib';
 
 function useTheme() {
@@ -73,6 +74,8 @@ export default function App() {
           <Route path="/student/:id/session" element={<SessionPage />} />
           <Route path="/ai" element={<AiDeclaration />} />
           <Route path="/judge" element={<JudgeMode />} />
+          <Route path="/student/:id/activity" element={<FractionBarsActivity />} />
+          <Route path="/activity/preview" element={<FractionBarsActivity />} />
         </Routes>
       </main>
       <footer className="text-center text-xs muted py-3">«قد ينقطع الدوام، لكن لا ينبغي أن ينقطع التعلّم» — جميع الطلاب في هذا العرض شخصيات خيالية</footer>

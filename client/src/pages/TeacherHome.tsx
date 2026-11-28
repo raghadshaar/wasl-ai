@@ -83,6 +83,14 @@ export default function TeacherHome() {
           </div>
         </div>
       </div>
+      <div className="card p-4 flex flex-wrap items-center gap-3">
+        <span className="text-2xl" aria-hidden>🧩</span>
+        <div className="flex-1 min-w-[220px]">
+          <b>الوسائل التفاعلية المنشورة: أشرطة الكسور (الكسور المتكافئة)</b>
+          <div className="text-xs muted">قالب «نموذج بصري قابل للتحريك» بأسلوب الاستقصاء الموجّه: توقّع ← استكشف ← لاحِظ ← استنتج ← تحقّق بلا تلميحات.</div>
+        </div>
+        <Link to="/activity/preview" className="btn btn-secondary text-sm">معاينة كطالب</Link>
+      </div>
       <LessonSetup />
     </div>
   );

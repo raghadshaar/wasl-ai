@@ -123,6 +123,10 @@ export default function SessionPage() {
           <p className="text-xs muted mb-2">تتغيّر الألوان مباشرة مع كل إجابة. اضغط على مفهوم لرؤية الدليل.</p>
           {concepts && <KnowledgeMap concepts={concepts} mastery={mastery} />}
         </div>
+        <Link to={`/student/${id}/activity`} className="card p-4 flex items-center gap-3 hover:-translate-y-0.5 transition-transform">
+          <span className="text-2xl" aria-hidden>🧩</span>
+          <span><b>وسيلة تفاعلية: أشرطة الكسور</b><br /><span className="text-xs muted">جرّب الكسور المتكافئة بيدك (نشرها معلمك)</span></span>
+        </Link>
         <label className="flex items-center gap-2 text-sm muted">
           <input type="checkbox" checked={teacherView} onChange={(e) => setTeacherView(e.target.checked)} />
           عرض لوحة المعلم (Learning X-Ray) — لا تظهر للطالب

@@ -28,6 +28,19 @@ export default function TeacherStudent() {
         </div>
       </div>
       <div className="space-y-3">
+        {data.activities?.length > 0 && (
+          <div className="card p-4">
+            <h2 className="font-bold mb-2">🧩 نتائج الوسائل التفاعلية</h2>
+            <ul className="text-sm space-y-1">
+              {data.activities.map((a: any) => (
+                <li key={a.id} className="rounded-lg p-2" style={{ background: 'var(--surface-2)' }}>
+                  <b>{a.titleAr}</b> — {a.completed ? 'مكتمل' : 'غير مكتمل'} · تلميحات: {a.hintsUsed} · المحاولة الأولى في سؤال التحقق: <span className="math">{a.firstAttemptAnswer}</span>{' '}
+                  <b style={{ color: a.firstAttemptCorrect ? 'var(--st-strong)' : 'var(--st-weak)' }}>{a.firstAttemptCorrect ? '✓ صحيحة' : '✗ خاطئة'}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <h2 className="font-bold text-lg">ملخصات الجلسات والفجوات المحتملة</h2>
         {sessions.length === 0 && <div className="card p-4 muted">لا توجد جلسات منتهية بعد.</div>}
         {sessions.map((s: any) => (
